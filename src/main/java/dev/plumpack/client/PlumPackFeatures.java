@@ -51,31 +51,17 @@ public final class PlumPackFeatures {
         MinecraftClient client = MinecraftClient.getInstance();
         if (!hitboxes || client.world == null || client.player == null) return;
 
-        net.minecraft.util.math.Vec3d camera = client.gameRenderer.getCamera().getPos();
-        net.minecraft.client.util.math.MatrixStack matrices = context.matrices();
-        net.minecraft.client.render.VertexConsumerProvider consumers = context.consumers();
         int rgb = hitboxColor & 0xFFFFFF;
-        float red = ((rgb >> 16) & 255) / 255.0F;
-        float green = ((rgb >> 8) & 255) / 255.0F;
-        float blue = (rgb & 255) / 255.0F;
+        int alpha = Math.max(0, Math.min(255, Math.round(hitboxFillAlpha * 255.0F)));
+        int fill = (alpha << 24) | rgb;
+        net.minecraft.client.render.DrawStyle style =
+                net.minecraft.client.render.DrawStyle.filledAndStroked(0xFF000000 | rgb, 1.5F, fill);
 
-        matrices.push();
-        matrices.translate(-camera.x, -camera.y, -camera.z);
         for (Entity entity : client.world.getEntities()) {
             if (entity == client.player || !entity.isAlive()
-                    || entity.squaredDistanceTo(camera) > 64.0 * 64.0) continue;
-            net.minecraft.util.math.Box box = entity.getBoundingBox();
-            if (hitboxFillAlpha > 0.0F) {
-                net.minecraft.client.render.WorldRenderer.renderFilledBox(
-                        matrices, consumers.getBuffer(net.minecraft.client.render.RenderLayer.getDebugFilledBox()),
-                        box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ,
-                        red, green, blue, Math.max(0.0F, Math.min(1.0F, hitboxFillAlpha)));
-            }
-            net.minecraft.client.render.WorldRenderer.drawBox(
-                    matrices, consumers.getBuffer(net.minecraft.client.render.RenderLayer.getLines()),
-                    box, red, green, blue, 0.95F);
+                    || entity.squaredDistanceTo(client.player) > 64.0 * 64.0) continue;
+            net.minecraft.world.debug.gizmo.GizmoDrawing.box(entity.getBoundingBox(), style);
         }
-        matrices.pop();
     }
 
     private static void updatePerformance(MinecraftClient client) {

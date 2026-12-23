@@ -14,6 +14,7 @@ public final class PlumPackScreen extends Screen {
     private int selectedSettings = -1;
     private boolean draggingRatio;
     private boolean draggingHitboxAlpha;
+    private boolean draggingHitboxWidth;
     private final long openedAt = System.nanoTime();
     private long closingAt;
     private boolean closing;
@@ -221,9 +222,10 @@ public final class PlumPackScreen extends Screen {
     @Override public boolean mouseDragged(Click click,double dx,double dy){
         if(draggingRatio){setRatio(click.x());return true;}
         if(draggingHitboxAlpha){setHitboxAlpha(click.x());return true;}
+        if(draggingHitboxWidth){setHitboxOutlineWidth(click.x());return true;}
         return super.mouseDragged(click,dx,dy);
     }
-    @Override public boolean mouseReleased(Click click){draggingRatio=false;draggingHitboxAlpha=false;return super.mouseReleased(click);}
+    @Override public boolean mouseReleased(Click click){draggingRatio=false;draggingHitboxAlpha=false;draggingHitboxWidth=false;return super.mouseReleased(click);}
     @Override public boolean keyPressed(KeyInput input){int key=input.key();if(key==256&&!closing){closing=true;closingAt=System.nanoTime();return true;}if(key>=49&&key<=52){tab=key-49;return true;}return super.keyPressed(input);}
     @Override public void removed(){PlumPackConfig.save();}
     @Override public boolean shouldPause(){return false;}

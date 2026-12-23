@@ -80,8 +80,10 @@ public final class PlumPackScreen extends Screen {
     }
     private void movementModules(DrawContext c){
         row(c,0,"Freecam","Свободная камера; игрок остаётся на месте",PlumPackFeatures.freecam);
-        c.drawText(textRenderer,"WASD — движение • Space/Shift — вверх/вниз",cx,top+145,MUTED,false);
-        c.drawText(textRenderer,"Shift ускоряет камеру при удержании",cx,top+163,MUTED,false);
+        row(c,1,"Freelook","Левый Alt • " + (PlumPackFeatures.freelookHoldMode ? "удержание" : "нажал — вкл/выкл"),PlumPackFeatures.freelook);
+        row(c,2,"AutoSprint","Автоматический спринт при движении вперёд",PlumPackFeatures.autoSprint);
+        c.drawText(textRenderer,"Freelook: ЛКМ по строке меняет режим удержание/переключение",cx,top+230,MUTED,false);
+        c.drawText(textRenderer,"WASD / Space / Shift — управление Freecam",cx,top+248,MUTED,false);
     }
     private void renderModules(DrawContext c){
         row(c,0,"Coordinates HUD","Показывать координаты",PlumPackFeatures.coordinates);
@@ -217,7 +219,9 @@ public final class PlumPackScreen extends Screen {
             if(my>=top+498&&my<=top+522){setHitboxAlpha(mx);draggingHitboxAlpha=true;return true;}
             if(my>=top+536&&my<=top+558){setHitboxOutlineWidth(mx);draggingHitboxWidth=true;return true;}
         } else if(tab==3){
-            if(button==0&&mx>=cx&&mx<cx+cw&&my>=top+80&&my<top+120){PlumPackFeatures.freecam=!PlumPackFeatures.freecam;return true;}
+            if(button==0&&mx>=cx&&mx<cx+cw&&my>=top+80&&my<top+120){PlumPackFeatures.freecam=!PlumPackFeatures.freecam;PlumPackConfig.save();return true;}
+            if(button==0&&mx>=cx&&mx<cx+cw&&my>=top+126&&my<top+166){PlumPackFeatures.freelookHoldMode=!PlumPackFeatures.freelookHoldMode;PlumPackFeatures.freelook=false;PlumPackConfig.save();return true;}
+            if(button==0&&mx>=cx&&mx<cx+cw&&my>=top+172&&my<top+212){PlumPackFeatures.autoSprint=!PlumPackFeatures.autoSprint;PlumPackConfig.save();return true;}
         } else if(tab==4){
             if(button==0&&mx>=cx&&mx<cx+cw&&my>=top+80&&my<top+166){
                 int i=(int)((my-(top+80))/46);

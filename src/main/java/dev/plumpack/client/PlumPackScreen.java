@@ -73,7 +73,7 @@ public final class PlumPackScreen extends Screen {
         c.drawText(textRenderer,"Выбери «Модули», чтобы настроить производительность и HUD.",cx,top+250,MUTED,false);
     }
     private void combatModules(DrawContext c){
-        row(c,0,"Target ESP","Soul-style target visual",PlumPackFeatures.targetEsp);
+        row(c,0,"Target ESP","Кольцо • tracer • имя и дистанция",PlumPackFeatures.targetEsp);
         row(c,1,"TriggerBot","Auto-attack while aiming at a target",PlumPackFeatures.triggerBot);
         c.drawText(textRenderer,"ПКМ по TriggerBot — задержка и дистанция",cx,top+190,MUTED,false);
         if(selectedSettings==1) triggerSettings(c);
@@ -138,7 +138,7 @@ public final class PlumPackScreen extends Screen {
 
         int[] colors={0xB36BFF,0x35D9FF,0xFF5577,0x55E6A5,0xFFD166,0xF4F0FA};
         String[] names={"PURPLE","CYAN","ROSE","MINT","GOLD","WHITE"};
-        c.drawText(textRenderer,"TARGET ESP  •  ЦВЕТ ОБВОДКИ",cx,top+252,WHITE,true);
+        c.drawText(textRenderer,"TARGET ESP  •  ЦВЕТ КОЛЬЦА",cx,top+252,WHITE,true);
         drawPalette(c,top+275,colors,names,PlumPackFeatures.targetEspColor);
         c.drawText(textRenderer,"HITBOXES  •  ЦВЕТ ЗАЛИВКИ",cx,top+325,WHITE,true);
         drawPalette(c,top+348,colors,names,PlumPackFeatures.hitboxColor);

@@ -4,7 +4,10 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "TitleScreenMixin",
-    "TargetOutlineMixin"
+    "TargetOutlineMixin",
+    "FirstPersonHandMixin",
+    "ChatHandEditorMixin",
+    "AbstractParentElementMixin"
   ],
   "injectors": {
     "defaultRequire": 1

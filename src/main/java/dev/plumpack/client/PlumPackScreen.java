@@ -245,7 +245,8 @@ public final class PlumPackScreen extends Screen {
         return 0xFF000000|(r<<16)|(g<<8)|b;
     }
     private void setRatio(double mx){double p=Math.max(0,Math.min(1,(mx-cx)/(double)cw));PlumPackFeatures.aspectRatio=Math.round((1.12+p*0.75)*100.0)/100.0;}
-    private void setHitboxAlpha(double mx){PlumPackFeatures.hitboxFillAlpha=(float)Math.max(0,Math.min(1,(mx-cx)/(double)cw));}\n    private void setHitboxOutlineWidth(double mx){PlumPackFeatures.hitboxOutlineWidth=(float)(0.5+Math.max(0,Math.min(1,(mx-cx)/(double)cw))*3.5);}
+    private void setHitboxAlpha(double mx){PlumPackFeatures.hitboxFillAlpha=(float)Math.max(0,Math.min(1,(mx-cx)/(double)cw));}
+    private void setHitboxOutlineWidth(double mx){PlumPackFeatures.hitboxOutlineWidth=(float)(0.5+Math.max(0,Math.min(1,(mx-cx)/(double)cw))*3.5);}
     @Override public boolean mouseDragged(Click click,double dx,double dy){
         if(draggingRatio){setRatio(click.x());return true;}
         if(draggingHitboxAlpha){setHitboxAlpha(click.x());return true;}

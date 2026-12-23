@@ -80,9 +80,10 @@ public final class PlumPackScreen extends Screen {
     }
     private void movementModules(DrawContext c){
         row(c,0,"Freecam","Свободная камера; игрок остаётся на месте",PlumPackFeatures.freecam);
-        row(c,1,"Freelook","Левый Alt • " + (PlumPackFeatures.freelookHoldMode ? "удержание" : "нажал — вкл/выкл"),PlumPackFeatures.freelook);
+        row(c,1,"Freelook","Бинд: " + PlumBindManager.getBindName("freelook") + " • " + (PlumPackFeatures.freelookHoldMode ? "удержание" : "нажал — вкл/выкл"),PlumPackFeatures.freelook);
         row(c,2,"AutoSprint","Автоматический спринт при движении вперёд",PlumPackFeatures.autoSprint);
-        c.drawText(textRenderer,"Freelook: ЛКМ по строке меняет режим удержание/переключение",cx,top+230,MUTED,false);
+        c.drawText(textRenderer,"ЛКМ по Freelook — сменить удержание/переключение",cx,top+230,MUTED,false);
+        c.drawText(textRenderer,".bind add freelook <клавиша> — изменить бинд",cx,top+266,MUTED,false);
         c.drawText(textRenderer,"WASD / Space / Shift — управление Freecam",cx,top+248,MUTED,false);
     }
     private void renderModules(DrawContext c){

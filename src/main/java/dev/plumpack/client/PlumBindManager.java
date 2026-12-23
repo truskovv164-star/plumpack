@@ -13,6 +13,7 @@ public final class PlumBindManager {
     private static final Map<String, Integer> BINDS = new LinkedHashMap<>();
     private static final Map<Integer, Boolean> WAS_DOWN = new LinkedHashMap<>();
     private static boolean initialized;
+    private static boolean freelookToggleState;
 
     private PlumBindManager() {}
 
@@ -24,12 +25,38 @@ public final class PlumBindManager {
 
     private static void tick(MinecraftClient client) {
         if (client.getWindow() == null) return;
+        if (!BINDS.containsKey("freelook")) {
+            BINDS.put("freelook", GLFW.GLFW_KEY_LEFT_ALT);
+            WAS_DOWN.put(GLFW.GLFW_KEY_LEFT_ALT, false);
+        }
         long window = client.getWindow().getHandle();
         for (Map.Entry<String, Integer> entry : BINDS.entrySet()) {
             int key = entry.getValue();
             boolean down = GLFW.glfwGetKey(window, key) == GLFW.GLFW_PRESS;
             boolean wasDown = WAS_DOWN.getOrDefault(key, false);
             WAS_DOWN.put(key, down);
+            if (entry.getKey().equals("freelook")) {
+                if (client.currentScreen != null || client.player == null) {
+                    PlumPackFeatures.freelook = false;
+                    freelookToggleState = false;
+                    continue;
+                }
+                if (PlumPackFeatures.freelookHoldMode) {
+                    PlumPackFeatures.freelook = down;
+                    if (down && !wasDown) {
+                        PlumPackFeatures.freelookYaw = client.player.getYaw();
+                        PlumPackFeatures.freelookPitch = client.player.getPitch();
+                    }
+                } else if (down && !wasDown) {
+                    freelookToggleState = !freelookToggleState;
+                    PlumPackFeatures.freelook = freelookToggleState;
+                    if (freelookToggleState) {
+                        PlumPackFeatures.freelookYaw = client.player.getYaw();
+                        PlumPackFeatures.freelookPitch = client.player.getPitch();
+                    }
+                }
+                continue;
+            }
             if (down && !wasDown && client.currentScreen == null) {
                 toggle(entry.getKey());
                 PlumPackConfig.save();
@@ -126,7 +153,7 @@ public final class PlumBindManager {
     }
 
     private static String[] moduleNames() {
-        return new String[]{"targetesp", "triggerbot", "freecam", "xray", "hitboxes", "purplesky", "optimizer", "fpsboost", "fps", "coordinates"};
+        return new String[]{"targetesp", "triggerbot", "freecam", "freelook", "autosprint", "xray", "hitboxes", "purplesky", "optimizer", "fpsboost", "fps", "coordinates"};
     }
 
     private static String normalizeModule(String value) {
@@ -135,6 +162,8 @@ public final class PlumBindManager {
             case "targetesp", "target" -> "targetesp";
             case "triggerbot" -> "triggerbot";
             case "freecam" -> "freecam";
+            case "freelook" -> "freelook";
+            case "autosprint", "sprint" -> "autosprint";
             case "xray" -> "xray";
             case "hitboxes", "hitbox" -> "hitboxes";
             case "purplesky", "sky" -> "purplesky";
@@ -151,6 +180,8 @@ public final class PlumBindManager {
             case "targetesp" -> "Target ESP";
             case "triggerbot" -> "TriggerBot";
             case "freecam" -> "Freecam";
+            case "freelook" -> "Freelook";
+            case "autosprint" -> "AutoSprint";
             case "xray" -> "Xray";
             case "hitboxes" -> "Hitboxes";
             case "purplesky" -> "Purple Sky";
@@ -167,6 +198,8 @@ public final class PlumBindManager {
             case "targetesp" -> PlumPackFeatures.targetEsp;
             case "triggerbot" -> PlumPackFeatures.triggerBot;
             case "freecam" -> PlumPackFeatures.freecam;
+            case "freelook" -> PlumPackFeatures.freelook;
+            case "autosprint" -> PlumPackFeatures.autoSprint;
             case "xray" -> PlumPackFeatures.xray;
             case "hitboxes" -> PlumPackFeatures.hitboxes;
             case "purplesky" -> PlumPackFeatures.purpleSky;
@@ -183,6 +216,7 @@ public final class PlumBindManager {
             case "targetesp" -> PlumPackFeatures.targetEsp = !PlumPackFeatures.targetEsp;
             case "triggerbot" -> PlumPackFeatures.triggerBot = !PlumPackFeatures.triggerBot;
             case "freecam" -> PlumPackFeatures.freecam = !PlumPackFeatures.freecam;
+            case "autosprint" -> PlumPackFeatures.autoSprint = !PlumPackFeatures.autoSprint;
             case "xray" -> PlumPackFeatures.xray = !PlumPackFeatures.xray;
             case "hitboxes" -> PlumPackFeatures.hitboxes = !PlumPackFeatures.hitboxes;
             case "purplesky" -> PlumPackFeatures.purpleSky = !PlumPackFeatures.purpleSky;

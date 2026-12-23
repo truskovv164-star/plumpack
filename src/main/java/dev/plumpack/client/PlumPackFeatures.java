@@ -1,17 +1,17 @@
 package dev.plumpack.client;
 
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.option.CloudRenderMode;
 import net.minecraft.entity.Entity;
-import net.minecraft.particle.ParticlesMode;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.particle.ParticlesMode;
 import net.minecraft.text.Text;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
 
-/** Lightweight client-side feature state and HUD renderer. */
 public final class PlumPackFeatures {
     public static boolean optimizer;
     public static boolean fpsBoost;
@@ -23,26 +23,64 @@ public final class PlumPackFeatures {
 
     private static float targetAlpha;
     private static long lastFrame;
-    private static ParticlesMode previousParticles;
-    private static boolean performanceApplied;
+    private static PlayerEntity outlinedTarget;
+    private static boolean targetWasAlreadyGlowing;
+    private static ParticlesMode originalParticles;
+    private static CloudRenderMode originalClouds;
+    private static Boolean originalEntityShadows;
+    private static boolean performanceSnapshot;
 
     private PlumPackFeatures() {}
 
     public static void initialize() {
         HudRenderCallback.EVENT.register((context, tickCounter) -> renderHud(context));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (client.options == null) return;
-            boolean performanceMode = optimizer || fpsBoost;
-            if (performanceMode && !performanceApplied) {
-                previousParticles = client.options.getParticles().getValue();
-                client.options.getParticles().setValue(ParticlesMode.MINIMAL);
-                performanceApplied = true;
-            } else if (!performanceMode && performanceApplied) {
-                if (previousParticles != null) client.options.getParticles().setValue(previousParticles);
-                previousParticles = null;
-                performanceApplied = false;
-            }
+            updatePerformance(client);
+            updateTargetOutline(client);
         });
+    }
+
+    private static void updatePerformance(MinecraftClient client) {
+        if (client.options == null) return;
+        boolean any = optimizer || fpsBoost;
+        if (any && !performanceSnapshot) {
+            originalParticles = client.options.getParticles().getValue();
+            originalClouds = client.options.getCloudRenderMode().getValue();
+            originalEntityShadows = client.options.getEntityShadows().getValue();
+            performanceSnapshot = true;
+        }
+        if (!performanceSnapshot) return;
+
+        client.options.getParticles().setValue(any ? ParticlesMode.MINIMAL : originalParticles);
+        client.options.getCloudRenderMode().setValue(optimizer ? CloudRenderMode.OFF : originalClouds);
+        client.options.getEntityShadows().setValue(fpsBoost ? false : originalEntityShadows);
+
+        if (!any) {
+            originalParticles = null;
+            originalClouds = null;
+            originalEntityShadows = null;
+            performanceSnapshot = false;
+        }
+    }
+
+    private static void updateTargetOutline(MinecraftClient client) {
+        PlayerEntity next = null;
+        if (targetEsp && client.player != null && client.crosshairTarget instanceof EntityHitResult hit
+                && hit.getType() == HitResult.Type.ENTITY
+                && hit.getEntity() instanceof PlayerEntity player && player != client.player) {
+            next = player;
+        }
+
+        if (outlinedTarget != next) {
+            if (outlinedTarget != null && !targetWasAlreadyGlowing) {
+                outlinedTarget.setGlowing(false);
+            }
+            outlinedTarget = next;
+            if (outlinedTarget != null) {
+                targetWasAlreadyGlowing = outlinedTarget.isGlowing();
+                if (!targetWasAlreadyGlowing) outlinedTarget.setGlowing(true);
+            }
+        }
     }
 
     private static void renderHud(DrawContext context) {
@@ -52,8 +90,7 @@ public final class PlumPackFeatures {
         int x = 8;
         int y = 8;
         if (fpsHud) {
-            String fps = "FPS  " + client.getCurrentFps();
-            panel(context, x, y, fps, 0xFFB36BFF);
+            panel(context, x, y, "FPS  " + client.getCurrentFps(), 0xFFB36BFF);
             y += 22;
         }
         if (coordinates) {
@@ -62,12 +99,9 @@ public final class PlumPackFeatures {
             panel(context, x, y, coords, 0xFFB36BFF);
         }
 
-        Entity target = null;
-        HitResult hit = client.crosshairTarget;
-        if (hit instanceof EntityHitResult entityHit && hit.getType() == HitResult.Type.ENTITY) {
-            target = entityHit.getEntity();
-        }
-        float wanted = targetEsp && target instanceof PlayerEntity ? 1.0F : 0.0F;
+        Entity target = client.crosshairTarget instanceof EntityHitResult hit
+                && hit.getType() == HitResult.Type.ENTITY ? hit.getEntity() : null;
+        float wanted = targetEsp && target instanceof PlayerEntity && target != client.player ? 1.0F : 0.0F;
         long now = System.nanoTime();
         float dt = lastFrame == 0 ? 0.016F : Math.min(0.05F, (now - lastFrame) / 1_000_000_000.0F);
         lastFrame = now;

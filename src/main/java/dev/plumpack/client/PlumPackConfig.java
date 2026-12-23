@@ -36,6 +36,12 @@ public final class PlumPackConfig {
         PlumPackFeatures.hitboxColor = readInt(p, "hitboxColor", 0x35D9FF);
         PlumPackFeatures.hitboxFillAlpha = Math.max(0.0F, Math.min(1.0F, readFloat(p, "hitboxFillAlpha", 0.18F)));
         PlumPackFeatures.aspectRatio = Math.max(1.12, Math.min(1.87, readDouble(p, "aspectRatio", 1.78)));
+        PlumPackFeatures.mainHandX = readFloat(p, "mainHandX", 0.0F);
+        PlumPackFeatures.mainHandY = readFloat(p, "mainHandY", 0.0F);
+        PlumPackFeatures.mainHandScale = clampScale(readFloat(p, "mainHandScale", 1.0F));
+        PlumPackFeatures.offHandX = readFloat(p, "offHandX", 0.0F);
+        PlumPackFeatures.offHandY = readFloat(p, "offHandY", 0.0F);
+        PlumPackFeatures.offHandScale = clampScale(readFloat(p, "offHandScale", 1.0F));
     }
 
     public static void save() {
@@ -51,6 +57,12 @@ public final class PlumPackConfig {
         p.setProperty("hitboxColor", Integer.toHexString(PlumPackFeatures.hitboxColor));
         p.setProperty("hitboxFillAlpha", Float.toString(PlumPackFeatures.hitboxFillAlpha));
         p.setProperty("aspectRatio", Double.toString(PlumPackFeatures.aspectRatio));
+        p.setProperty("mainHandX", Float.toString(PlumPackFeatures.mainHandX));
+        p.setProperty("mainHandY", Float.toString(PlumPackFeatures.mainHandY));
+        p.setProperty("mainHandScale", Float.toString(PlumPackFeatures.mainHandScale));
+        p.setProperty("offHandX", Float.toString(PlumPackFeatures.offHandX));
+        p.setProperty("offHandY", Float.toString(PlumPackFeatures.offHandY));
+        p.setProperty("offHandScale", Float.toString(PlumPackFeatures.offHandScale));
 
         try {
             Files.createDirectories(FILE.getParent());
@@ -60,6 +72,10 @@ public final class PlumPackConfig {
         } catch (IOException e) {
             PlumPackClient.LOGGER.warn("Could not save PlumPack config", e);
         }
+    }
+
+    private static float clampScale(float value) {
+        return Math.max(0.35F, Math.min(2.5F, value));
     }
 
     private static int readInt(Properties p, String key, int fallback) {

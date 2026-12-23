@@ -43,10 +43,14 @@ public abstract class TitleScreenMixin extends Screen {
         this.clearChildren();
 
         MinecraftClient client = MinecraftClient.getInstance();
-        int buttonWidth = Math.min(330, this.width - 40);
+        // Keep the title menu balanced at both small and large window sizes.
+        int buttonWidth = Math.max(240, Math.min(340, this.width - 64));
         int buttonHeight = 38;
         int x = (this.width - buttonWidth) / 2;
-        int y = this.height / 2 - 18;
+        int logoY = Math.max(28, this.height / 7);
+        int y = Math.max((int)(this.height * 0.48F), logoY + 126);
+        int maxY = this.height - (buttonHeight * 3 + 24);
+        y = Math.min(y, Math.max(logoY + 92, maxY));
 
         this.addDrawableChild(ButtonWidget.builder(Text.literal("Singleplayer"),
                 button -> client.setScreen(new SelectWorldScreen((Screen) (Object) this)))
@@ -54,19 +58,19 @@ public abstract class TitleScreenMixin extends Screen {
 
         this.addDrawableChild(ButtonWidget.builder(Text.literal("Multiplayer"),
                 button -> client.setScreen(new MultiplayerScreen((Screen) (Object) this)))
-                .dimensions(x, y + 48, buttonWidth, buttonHeight).build());
+                .dimensions(x, y + 46, buttonWidth, buttonHeight).build());
 
         this.addDrawableChild(ButtonWidget.builder(Text.literal("Settings"),
                 button -> client.setScreen(new OptionsScreen((Screen) (Object) this, client.options)))
-                .dimensions(x + 30, y + 104, buttonWidth - 60, buttonHeight).build());
+                .dimensions(x, y + 92, buttonWidth, buttonHeight).build());
 
         this.addDrawableChild(ButtonWidget.builder(Text.literal("Accounts"),
                 button -> client.setScreen(new PlumAccountsScreen((Screen) (Object) this)))
-                .dimensions(18, 18, 112, 26).build());
+                .dimensions(18, 18, 124, 28).build());
 
         this.addDrawableChild(ButtonWidget.builder(Text.literal("✈ Разработчик"),
                 button -> Util.getOperatingSystem().open("https://t.me/plumstingray"))
-                .dimensions(this.width - 142, 18, 124, 26).build());
+                .dimensions(this.width - 142, 18, 124, 28).build());
     }
 
     @Inject(method = "render", at = @At("TAIL"))

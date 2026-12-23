@@ -39,6 +39,7 @@ public final class PlumPackFeatures {
     public static boolean freecamInitialized;
     public static int triggerBotDelayMs = 120;
     public static double triggerBotRange = 4.0;
+    public static boolean triggerBotCritOnly = true;
     private static long lastTriggerAt;
     public static boolean xray;
     public static boolean xrayDiamond = true, xrayIron = true, xraySpawner = true, xrayChest = true, xrayBarrel = true;
@@ -104,7 +105,20 @@ public final class PlumPackFeatures {
         if (triggerBot && client.crosshairTarget instanceof EntityHitResult hit) {
             Entity target = hit.getEntity();
             long now = System.currentTimeMillis();
-            if (target instanceof LivingEntity living && target != client.player && living.isAlive() && client.player.distanceTo(target) <= triggerBotRange && !client.player.isUsingItem() && client.player.getAttackCooldownProgress(0.0F) >= 1.0F && now - lastTriggerAt >= triggerBotDelayMs) {
+            boolean criticalWindow = !triggerBotCritOnly || (!client.player.isOnGround()
+                    && client.player.fallDistance > 0.0F
+                    && client.player.getVelocity().y < 0.0
+                    && !client.player.isTouchingWater()
+                    && !client.player.isInLava()
+                    && !client.player.isClimbing()
+                    && !client.player.hasVehicle()
+                    && !client.player.isSprinting());
+            boolean delayReady = triggerBotCritOnly || now - lastTriggerAt >= triggerBotDelayMs;
+            if (target instanceof LivingEntity living && target != client.player && living.isAlive()
+                    && client.player.distanceTo(target) <= triggerBotRange
+                    && !client.player.isUsingItem()
+                    && client.player.getAttackCooldownProgress(0.0F) >= 1.0F
+                    && criticalWindow && delayReady) {
                 client.interactionManager.attackEntity(client.player, target);
                 client.player.swingHand(net.minecraft.util.Hand.MAIN_HAND);
                 lastTriggerAt = now;

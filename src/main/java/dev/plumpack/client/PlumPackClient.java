@@ -16,6 +16,7 @@ public final class PlumPackClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        PlumPackConfig.load();
         openClickGui = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.plumpack.open_gui",
                 InputUtil.Type.KEYSYM,

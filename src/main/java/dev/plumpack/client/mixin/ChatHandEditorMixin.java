@@ -7,6 +7,7 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.MinecraftClient;
 import org.spongepowered.asm.mixin.Mixin;
+import org.lwjgl.glfw.GLFW;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -39,12 +40,14 @@ public abstract class ChatHandEditorMixin {
     @Inject(method = "render", at = @At("TAIL"))
     private void plumpack$renderHandEditor(DrawContext context, int mouseX, int mouseY,
             float deltaTicks, CallbackInfo ci) {
+        HandEditorController.updateDrag(mouseX, mouseY, GLFW.glfwGetMouseButton(MinecraftClient.getInstance().getWindow().getHandle(), GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS);
         HandEditorController.renderOverlay(context, ((ChatScreen) (Object) this).width,
                 ((ChatScreen) (Object) this).height, mouseX, mouseY);
     }
 
     @Inject(method = "removed", at = @At("TAIL"))
     private void plumpack$saveHandSettings(CallbackInfo ci) {
+        HandEditorController.release();
         PlumPackConfig.save();
     }
 }

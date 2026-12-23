@@ -2,6 +2,7 @@ package dev.plumpack.client.mixin;
 
 import dev.plumpack.client.HandEditorController;
 import dev.plumpack.client.PlumPackConfig;
+import dev.plumpack.client.PlumBindManager;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ChatScreen;
@@ -16,6 +17,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /** Adds direct mouse editing while the normal Minecraft chat is open. */
 @Mixin(ChatScreen.class)
 public abstract class ChatHandEditorMixin {
+    @Inject(method = "sendMessage", at = @At("HEAD"), cancellable = true)
+    private void plumpack$handleBindCommands(String chatText, boolean addToHistory, CallbackInfo ci) {
+        if (PlumBindManager.handleChatCommand(chatText, MinecraftClient.getInstance())) ci.cancel();
+    }
+
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
     private void plumpack$beginHandDrag(Click click, boolean doubled, CallbackInfoReturnable<Boolean> cir) {
         MinecraftClient client = MinecraftClient.getInstance();

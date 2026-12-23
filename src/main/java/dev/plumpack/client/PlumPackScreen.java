@@ -154,5 +154,6 @@ public final class PlumPackScreen extends Screen {
     }
     @Override public boolean mouseReleased(Click click){draggingRatio=false;draggingHitboxAlpha=false;return super.mouseReleased(click);}
     @Override public boolean keyPressed(KeyInput input){int key=input.key();if(key>=49&&key<=52){tab=key-49;return true;}return super.keyPressed(input);}
+    @Override public void removed(){PlumPackConfig.save();}
     @Override public boolean shouldPause(){return false;}
 }

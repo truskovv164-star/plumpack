@@ -3,7 +3,8 @@
   "package": "dev.plumpack.client.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "TitleScreenMixin"
+    "TitleScreenMixin",
+    "TargetOutlineMixin"
   ],
   "injectors": {
     "defaultRequire": 1

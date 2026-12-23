@@ -25,6 +25,8 @@ public final class PlumPackFeatures {
     public static int targetEspColor = 0xB36BFF;
     public static boolean hitboxes;
     public static int hitboxColor = 0x35D9FF;
+    public static int hitboxOutlineColor = 0xB36BFF;
+    public static float hitboxOutlineWidth = 1.5F;
     public static float hitboxFillAlpha = 0.18F;
     public static boolean purpleSky;
     public static boolean coordinates = true;
@@ -87,7 +89,7 @@ public final class PlumPackFeatures {
         int alpha = Math.max(0, Math.min(255, Math.round(hitboxFillAlpha * 255.0F)));
         int fill = (alpha << 24) | rgb;
         net.minecraft.client.render.DrawStyle style =
-                net.minecraft.client.render.DrawStyle.filledAndStroked(0xFF000000 | rgb, 1.5F, fill);
+                net.minecraft.client.render.DrawStyle.filledAndStroked(0xFF000000 | (hitboxOutlineColor & 0xFFFFFF), hitboxOutlineWidth, fill);
 
         for (Entity entity : client.world.getEntities()) {
             if (entity == client.player || !entity.isAlive()

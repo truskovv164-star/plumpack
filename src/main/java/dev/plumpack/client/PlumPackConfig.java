@@ -32,6 +32,8 @@ public final class PlumPackConfig {
 
         PlumPackFeatures.optimizer = Boolean.parseBoolean(p.getProperty("optimizer", "false"));
         PlumPackFeatures.fpsBoost = Boolean.parseBoolean(p.getProperty("fpsBoost", "false"));
+        PlumPackFeatures.freelookHoldMode = Boolean.parseBoolean(p.getProperty("freelookHoldMode", "true"));
+        PlumPackFeatures.autoSprint = Boolean.parseBoolean(p.getProperty("autoSprint", "false"));
         PlumPackFeatures.targetEsp = Boolean.parseBoolean(p.getProperty("targetEsp", "true"));
         PlumPackFeatures.coordinates = Boolean.parseBoolean(p.getProperty("coordinates", "true"));
         PlumPackFeatures.fpsHud = Boolean.parseBoolean(p.getProperty("fpsHud", "true"));
@@ -81,6 +83,8 @@ public final class PlumPackConfig {
         PlumBindManager.writeBinds(p);
         p.setProperty("optimizer", Boolean.toString(PlumPackFeatures.optimizer));
         p.setProperty("fpsBoost", Boolean.toString(PlumPackFeatures.fpsBoost));
+        p.setProperty("freelookHoldMode", Boolean.toString(PlumPackFeatures.freelookHoldMode));
+        p.setProperty("autoSprint", Boolean.toString(PlumPackFeatures.autoSprint));
         p.setProperty("targetEsp", Boolean.toString(PlumPackFeatures.targetEsp));
         p.setProperty("coordinates", Boolean.toString(PlumPackFeatures.coordinates));
         p.setProperty("fpsHud", Boolean.toString(PlumPackFeatures.fpsHud));

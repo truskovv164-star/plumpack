@@ -6,7 +6,9 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.option.CloudRenderMode;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.particle.ParticlesMode;
 import net.minecraft.text.Text;
 import net.minecraft.util.hit.EntityHitResult;
@@ -44,8 +46,6 @@ public final class PlumPackFeatures {
 
     private static float targetAlpha;
     private static long lastFrame;
-    private static PlayerEntity outlinedTarget;
-    private static boolean targetWasAlreadyGlowing;
     private static ParticlesMode originalParticles;
     private static CloudRenderMode originalClouds;
     private static Boolean originalEntityShadows;
@@ -56,10 +56,8 @@ public final class PlumPackFeatures {
     public static void initialize() {
         HudRenderCallback.EVENT.register((context, tickCounter) -> renderHud(context));
         net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(PlumPackFeatures::renderHitboxes);
-        ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            updatePerformance(client);
-            updateTargetOutline(client);
-        });
+        net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(PlumPackFeatures::renderTargetStars);
+        ClientTickEvents.END_CLIENT_TICK.register(PlumPackFeatures::updatePerformance);
     }
 
 
@@ -103,22 +101,65 @@ public final class PlumPackFeatures {
         }
     }
 
-    private static void updateTargetOutline(MinecraftClient client) {
-        PlayerEntity next = null;
-        if (targetEsp && client.player != null && client.crosshairTarget instanceof EntityHitResult hit
-                && hit.getType() == HitResult.Type.ENTITY
-                && hit.getEntity() instanceof PlayerEntity player && player != client.player) {
-            next = player;
-        }
+    /**
+     * Renders a field of tiny animated points over all six faces of the selected
+     * entity's actual bounding box. Unlike vanilla glowing, this is a dotted,
+     * spatial effect and does not modify the entity's glowing state.
+     */
+    private static void renderTargetStars(net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext context) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (!targetEsp || client.world == null || client.player == null
+                || !(client.crosshairTarget instanceof EntityHitResult hit)) return;
 
-        if (outlinedTarget != next) {
-            if (outlinedTarget != null && !targetWasAlreadyGlowing) {
-                outlinedTarget.setGlowing(false);
-            }
-            outlinedTarget = next;
-            if (outlinedTarget != null) {
-                targetWasAlreadyGlowing = outlinedTarget.isGlowing();
-                if (!targetWasAlreadyGlowing) outlinedTarget.setGlowing(true);
+        Entity target = hit.getEntity();
+        if (!(target instanceof LivingEntity) || target == client.player || !target.isAlive()
+                || target.squaredDistanceTo(client.player) > 64.0 * 64.0) return;
+
+        Box box = target.getBoundingBox().expand(0.025);
+        double spacing = 0.22;
+        long now = System.nanoTime();
+        double phase = now / 420_000_000.0;
+        int base = targetEspColor & 0xFFFFFF;
+
+        // A regular surface lattice with a small deterministic offset gives a
+        // star-field appearance without flickering or allocating random values.
+        for (int face = 0; face < 6; face++) {
+            double uMin = (face < 2) ? box.minX : box.minZ;
+            double uMax = (face < 2) ? box.maxX : box.maxZ;
+            double vMin = box.minY;
+            double vMax = box.maxY;
+            int uCount = Math.max(2, (int)Math.ceil((uMax - uMin) / spacing));
+            int vCount = Math.max(2, (int)Math.ceil((vMax - vMin) / spacing));
+
+            for (int u = 0; u <= uCount; u++) {
+                for (int v = 0; v <= vCount; v++) {
+                    double fu = u / (double)uCount;
+                    double fv = v / (double)vCount;
+                    double seed = (u * 12.9898 + v * 78.233 + face * 37.719);
+                    double jitterU = Math.sin(seed) * 0.018;
+                    double jitterV = Math.cos(seed * 1.37) * 0.018;
+                    double a = Math.max(0.0, Math.min(1.0, fu + jitterU));
+                    double b = Math.max(0.0, Math.min(1.0, fv + jitterV));
+                    double x = box.minX + (box.maxX - box.minX) * a;
+                    double y = box.minY + (box.maxY - box.minY) * b;
+                    double z = box.minZ + (box.maxZ - box.minZ) * a;
+                    Vec3d point;
+
+                    switch (face) {
+                        case 0 -> point = new Vec3d(x, y, box.minZ);
+                        case 1 -> point = new Vec3d(x, y, box.maxZ);
+                        case 2 -> point = new Vec3d(box.minX, y, z);
+                        case 3 -> point = new Vec3d(box.maxX, y, z);
+                        case 4 -> point = new Vec3d(x, box.minY, z);
+                        default -> point = new Vec3d(x, box.maxY, z);
+                    }
+
+                    double twinkle = 0.62 + 0.38 * Math.sin(phase + seed * 0.11);
+                    int alpha = Math.max(90, Math.min(255, (int)(235 * twinkle)));
+                    int color = (alpha << 24) | base;
+                    float size = (float)(0.035 + 0.018 * (0.5 + 0.5 * Math.sin(phase * 1.4 + seed)));
+                    net.minecraft.world.debug.gizmo.GizmoDrawing.point(point, color, size);
+                }
             }
         }
     }

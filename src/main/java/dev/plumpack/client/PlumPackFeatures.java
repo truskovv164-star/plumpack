@@ -34,6 +34,14 @@ public final class PlumPackFeatures {
     public static float offHandY;
     public static float offHandScale = 1.0F;
 
+    // HUD element positions are top-left screen coordinates; each has its own scale.
+    public static float fpsHudX = 8.0F;
+    public static float fpsHudY = 8.0F;
+    public static float fpsHudScale = 1.0F;
+    public static float coordinatesHudX = 8.0F;
+    public static float coordinatesHudY = 30.0F;
+    public static float coordinatesHudScale = 1.0F;
+
     private static float targetAlpha;
     private static long lastFrame;
     private static PlayerEntity outlinedTarget;
@@ -119,16 +127,15 @@ public final class PlumPackFeatures {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.player == null || client.options.hudHidden) return;
 
-        int x = 8;
-        int y = 8;
         if (fpsHud) {
-            panel(context, x, y, "FPS  " + client.getCurrentFps(), 0xFFB36BFF);
-            y += 22;
+            panel(context, (int) fpsHudX, (int) fpsHudY,
+                    "FPS  " + client.getCurrentFps(), 0xFFB36BFF, fpsHudScale);
         }
         if (coordinates) {
             String coords = String.format(java.util.Locale.ROOT, "XYZ  %.1f  %.1f  %.1f",
                     client.player.getX(), client.player.getY(), client.player.getZ());
-            panel(context, x, y, coords, 0xFFB36BFF);
+            panel(context, (int) coordinatesHudX, (int) coordinatesHudY,
+                    coords, 0xFFB36BFF, coordinatesHudScale);
         }
 
         Entity target = client.crosshairTarget instanceof EntityHitResult hit
@@ -159,11 +166,16 @@ public final class PlumPackFeatures {
         }
     }
 
-    private static void panel(DrawContext c, int x, int y, String value, int accent) {
+    private static void panel(DrawContext c, int x, int y, String value, int accent, float scale) {
         MinecraftClient client = MinecraftClient.getInstance();
         int w = client.textRenderer.getWidth(value) + 16;
-        c.fill(x, y, x + w, y + 18, 0xB0101018);
-        c.fill(x, y, x + 2, y + 18, accent);
-        c.drawText(client.textRenderer, Text.literal(value), x + 7, y + 5, 0xFFF4F0FA, true);
+        var matrices = c.getMatrices();
+        matrices.push();
+        matrices.translate(x, y);
+        matrices.scale(scale, scale);
+        c.fill(0, 0, w, 18, 0xB0101018);
+        c.fill(0, 0, 2, 18, accent);
+        c.drawText(client.textRenderer, Text.literal(value), 7, 5, 0xFFF4F0FA, true);
+        matrices.pop();
     }
 }

@@ -5,6 +5,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 
 public final class PlumPackScreen extends Screen {
+    private static final int BACKGROUND = 0xFF08080A;
     private static final int PANEL = 0xF20B0B0D;
     private static final int PANEL_EDGE = 0xFF29292F;
     private static final int TEXT = 0xFFF2F2F4;
@@ -17,7 +18,11 @@ public final class PlumPackScreen extends Screen {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        this.renderBackground(context, mouseX, mouseY, delta);
+        // Use a solid AMOLED background instead of Screen.renderBackground().
+        // The latter requests a blur pass and can crash when another screen
+        // component has already blurred during the same frame.
+        context.fill(0, 0, width, height, BACKGROUND);
+
         int left = (width - 330) / 2;
         int top = (height - 210) / 2;
         int right = left + 330;

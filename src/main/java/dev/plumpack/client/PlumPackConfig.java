@@ -17,12 +17,17 @@ public final class PlumPackConfig {
 
     public static void load() {
         Properties p = new Properties();
+        PlumBindManager.clearBinds();
         if (Files.isRegularFile(FILE)) {
             try (Reader reader = Files.newBufferedReader(FILE)) {
                 p.load(reader);
             } catch (IOException e) {
                 PlumPackClient.LOGGER.warn("Could not read PlumPack config", e);
             }
+        }
+
+        for (String property : p.stringPropertyNames()) {
+            if (property.startsWith("bind.")) PlumBindManager.loadBind(property.substring(5), p.getProperty(property));
         }
 
         PlumPackFeatures.optimizer = Boolean.parseBoolean(p.getProperty("optimizer", "false"));
@@ -72,6 +77,7 @@ public final class PlumPackConfig {
 
     public static void save() {
         Properties p = new Properties();
+        PlumBindManager.writeBinds(p);
         p.setProperty("optimizer", Boolean.toString(PlumPackFeatures.optimizer));
         p.setProperty("fpsBoost", Boolean.toString(PlumPackFeatures.fpsBoost));
         p.setProperty("targetEsp", Boolean.toString(PlumPackFeatures.targetEsp));

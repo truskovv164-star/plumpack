@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "plumpack",
+  "version": "${version}",
+  "name": "Plum Client",
+  "description": "Plum Client for Fabric 1.21.11 with an AMOLED Neptune-themed main menu.",
+  "authors": [
+    "plum"
+  ],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.plumpack.client.PlumPackClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.4",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "mixins": [
+    "plumpack.mixins.json"
+  ]
+}

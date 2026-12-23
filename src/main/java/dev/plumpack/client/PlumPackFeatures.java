@@ -7,6 +7,9 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.option.CloudRenderMode;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.block.Blocks;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.particle.ParticlesMode;
@@ -27,6 +30,15 @@ public final class PlumPackFeatures {
     public static boolean coordinates = true;
     public static boolean fpsHud = true;
     public static double aspectRatio = 4.0 / 3.0;
+    public static boolean triggerBot;
+    public static int triggerBotDelayMs = 120;
+    public static double triggerBotRange = 4.0;
+    private static long lastTriggerAt;
+    public static boolean xray;
+    public static boolean xrayDiamond = true, xrayIron = true, xraySpawner = true, xrayChest = true, xrayBarrel = true;
+    public static int xrayRange = 24;
+    private static final java.util.List<BlockPos> XRAY_MATCHES = new java.util.ArrayList<>();
+    private static long lastXrayScanAt;
 
     // First-person hand/item editor offsets in screen pixels and independent scales.
     public static float mainHandX;
@@ -58,6 +70,8 @@ public final class PlumPackFeatures {
         net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(PlumPackFeatures::renderHitboxes);
         net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(PlumPackFeatures::renderTargetStars);
         ClientTickEvents.END_CLIENT_TICK.register(PlumPackFeatures::updatePerformance);
+        ClientTickEvents.END_CLIENT_TICK.register(PlumPackFeatures::updateUtilityModules);
+        net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(PlumPackFeatures::renderXray);
     }
 
 
@@ -78,6 +92,37 @@ public final class PlumPackFeatures {
         }
     }
 
+    private static void updateUtilityModules(MinecraftClient client) {
+        if (client.player == null || client.world == null || client.interactionManager == null) return;
+        if (triggerBot && client.crosshairTarget instanceof EntityHitResult hit) {
+            Entity target = hit.getEntity();
+            long now = System.currentTimeMillis();
+            if (target instanceof LivingEntity living && target != client.player && living.isAlive() && client.player.distanceTo(target) <= triggerBotRange && !client.player.isUsingItem() && client.player.getAttackCooldownProgress(0.0F) >= 1.0F && now - lastTriggerAt >= triggerBotDelayMs) {
+                client.interactionManager.attackEntity(client.player, target);
+                client.player.swingHand(net.minecraft.util.Hand.MAIN_HAND);
+                lastTriggerAt = now;
+            }
+        }
+        if (xray) {
+            long now = System.currentTimeMillis();
+            if (now - lastXrayScanAt >= 1000L) {
+                lastXrayScanAt = now; XRAY_MATCHES.clear();
+                int r = Math.max(4, Math.min(48, xrayRange)); BlockPos center = client.player.getBlockPos(); BlockPos.Mutable pos = new BlockPos.Mutable();
+                for (int x=-r;x<=r;x++) for (int y=-r;y<=r;y++) for (int z=-r;z<=r;z++) {
+                    if (x*x+y*y+z*z > r*r) continue; pos.set(center.getX()+x,center.getY()+y,center.getZ()+z);
+                    var block = client.world.getBlockState(pos).getBlock();
+                    boolean match = (xrayDiamond && (block==Blocks.DIAMOND_ORE || block==Blocks.DEEPSLATE_DIAMOND_ORE)) || (xrayIron && (block==Blocks.IRON_ORE || block==Blocks.DEEPSLATE_IRON_ORE)) || (xraySpawner && block==Blocks.SPAWNER) || (xrayChest && (block==Blocks.CHEST || block==Blocks.TRAPPED_CHEST)) || (xrayBarrel && block==Blocks.BARREL);
+                    if (match) XRAY_MATCHES.add(pos.toImmutable());
+                }
+            }
+        } else XRAY_MATCHES.clear();
+    }
+
+    private static void renderXray(net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext context) {
+        MinecraftClient client = MinecraftClient.getInstance(); if (!xray || client.world == null || client.player == null) return;
+        var style = net.minecraft.client.render.DrawStyle.filledAndStroked(0xCCB36BFF, 1.5F, 0x2635D9FF);
+        for (BlockPos pos : XRAY_MATCHES) net.minecraft.world.debug.gizmo.GizmoDrawing.box(new Box(pos), style);
+    }
     private static void updatePerformance(MinecraftClient client) {
         if (client.options == null) return;
         boolean any = optimizer || fpsBoost;

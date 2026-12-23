@@ -37,6 +37,10 @@ public final class PlumPackFeatures {
     public static double freecamX, freecamY, freecamZ;
     public static float freecamYaw, freecamPitch;
     public static boolean freecamInitialized;
+    public static boolean freelook;
+    public static boolean freelookHoldMode = true;
+    public static float freelookYaw, freelookPitch;
+    public static boolean autoSprint;
     public static int triggerBotDelayMs = 120;
     public static double triggerBotRange = 4.0;
     public static boolean triggerBotCritOnly = true;

@@ -6,7 +6,8 @@
     "TitleScreenMixin",
     "TargetOutlineMixin",
     "FirstPersonHandMixin",
-    "ChatHandEditorMixin"
+    "ChatHandEditorMixin",
+    "ScreenHandEditorMixin"
   ],
   "injectors": {
     "defaultRequire": 1

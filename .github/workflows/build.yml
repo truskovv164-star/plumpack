@@ -1,3 +1,7 @@
+concurrency:
+  group: plumpack-release
+  cancel-in-progress: false
+
 name: Build Plum Client
 
 on:

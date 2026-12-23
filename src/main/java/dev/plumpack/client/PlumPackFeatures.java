@@ -209,7 +209,7 @@ public final class PlumPackFeatures {
         double radius = Math.max(box.maxX - box.minX, box.maxZ - box.minZ) * 0.5 + 0.22;
         Vec3d feet = new Vec3d(target.getX(), box.minY + 0.035, target.getZ());
 
-        int purple = 0xB36BFF;
+        int purple = targetEspColor & 0xFFFFFF;
         int pink = 0xFF69C8;
         int outerAlpha = 95 + (int)(70 * pulse);
         int innerAlpha = 155 + (int)(85 * pulse);

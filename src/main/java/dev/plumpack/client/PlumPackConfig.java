@@ -33,7 +33,7 @@ public final class PlumPackConfig {
         PlumPackFeatures.purpleSky = Boolean.parseBoolean(p.getProperty("purpleSky", "false"));
         PlumPackFeatures.hitboxes = Boolean.parseBoolean(p.getProperty("hitboxes", "false"));
         PlumPackFeatures.triggerBot = Boolean.parseBoolean(p.getProperty("triggerBot", "false"));
-        PlumPackFeatures.triggerBotDelayMs = Math.max(0, Math.min(1000, readInt(p, "triggerBotDelayMs", 120)));
+        PlumPackFeatures.triggerBotDelayMs = Math.max(0, Math.min(1000, readDecimalInt(p, "triggerBotDelayMs", 120)));
         PlumPackFeatures.triggerBotRange = Math.max(1.0, Math.min(6.0, readDouble(p, "triggerBotRange", 4.0)));
         PlumPackFeatures.xray = Boolean.parseBoolean(p.getProperty("xray", "false"));
         PlumPackFeatures.xrayDiamond = Boolean.parseBoolean(p.getProperty("xrayDiamond", "true"));
@@ -41,7 +41,7 @@ public final class PlumPackConfig {
         PlumPackFeatures.xraySpawner = Boolean.parseBoolean(p.getProperty("xraySpawner", "true"));
         PlumPackFeatures.xrayChest = Boolean.parseBoolean(p.getProperty("xrayChest", "true"));
         PlumPackFeatures.xrayBarrel = Boolean.parseBoolean(p.getProperty("xrayBarrel", "true"));
-        PlumPackFeatures.xrayRange = Math.max(4, Math.min(48, readInt(p, "xrayRange", 24)));
+        PlumPackFeatures.xrayRange = Math.max(4, Math.min(48, readDecimalInt(p, "xrayRange", 24)));
         PlumPackFeatures.targetEspColor = readInt(p, "targetEspColor", 0xB36BFF);
         PlumPackFeatures.hitboxColor = readInt(p, "hitboxColor", 0x35D9FF);
         PlumPackFeatures.hitboxFillAlpha = Math.max(0.0F, Math.min(1.0F, readFloat(p, "hitboxFillAlpha", 0.18F)));
@@ -119,7 +119,7 @@ public final class PlumPackConfig {
         return Math.max(0.35F, Math.min(2.5F, value));
     }
 
-    private static int readInt(Properties p, String key, int fallback) {
+    private static int readDecimalInt(Properties p, String key, int fallback) {\n        try { return Integer.parseInt(p.getProperty(key, Integer.toString(fallback))); }\n        catch (NumberFormatException ignored) { return fallback; }\n    }\n\n    private static int readInt(Properties p, String key, int fallback) {
         try {
             return Integer.parseUnsignedInt(p.getProperty(key, Integer.toHexString(fallback)), 16);
         } catch (NumberFormatException ignored) {

@@ -63,8 +63,6 @@ public final class PlumPackFeatures {
     public static float coordinatesHudY = 30.0F;
     public static float coordinatesHudScale = 1.0F;
 
-    private static float targetAlpha;
-    private static long lastFrame;
     private static ParticlesMode originalParticles;
     private static CloudRenderMode originalClouds;
     private static Boolean originalEntityShadows;
@@ -192,9 +190,8 @@ public final class PlumPackFeatures {
     }
 
     /**
-     * Renders a field of tiny animated points over all six faces of the selected
-     * entity's actual bounding box. Unlike vanilla glowing, this is a dotted,
-     * spatial effect and does not modify the entity's glowing state.
+     * Target ESP: pulsing horizontal ring at the target's feet, a thin
+     * camera-to-target tracer, and a compact name/distance label overhead.
      */
     private static void renderTargetStars(net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
@@ -205,50 +202,40 @@ public final class PlumPackFeatures {
         if (!(target instanceof LivingEntity) || target == client.player || !target.isAlive()
                 || target.squaredDistanceTo(client.player) > 64.0 * 64.0) return;
 
-        Box box = target.getBoundingBox().expand(0.025);
-        double spacing = 0.22;
         long now = System.nanoTime();
-        double phase = now / 420_000_000.0;
-        int base = targetEspColor & 0xFFFFFF;
+        double phase = now / 650_000_000.0;
+        double pulse = 0.5 + 0.5 * Math.sin(phase);
+        Box box = target.getBoundingBox();
+        double radius = Math.max(box.maxX - box.minX, box.maxZ - box.minZ) * 0.5 + 0.22;
+        Vec3d feet = new Vec3d(target.getX(), box.minY + 0.035, target.getZ());
 
-        // A two-dimensional lattice is generated independently on each of
-        // the six faces, so the particles cover the complete hitbox surface.
-        for (int face = 0; face < 6; face++) {
-            double uSpan = (face == 2 || face == 3)
-                    ? box.maxZ - box.minZ : box.maxX - box.minX;
-            double vSpan = (face == 4 || face == 5)
-                    ? box.maxZ - box.minZ : box.maxY - box.minY;
-            int uCount = Math.max(2, (int)Math.ceil(uSpan / spacing));
-            int vCount = Math.max(2, (int)Math.ceil(vSpan / spacing));
+        int purple = 0xB36BFF;
+        int pink = 0xFF69C8;
+        int outerAlpha = 95 + (int)(70 * pulse);
+        int innerAlpha = 155 + (int)(85 * pulse);
+        int outerColor = (outerAlpha << 24) | pink;
+        int innerColor = (innerAlpha << 24) | purple;
 
-            for (int u = 0; u <= uCount; u++) {
-                for (int v = 0; v <= vCount; v++) {
-                    double fu = u / (double)uCount;
-                    double fv = v / (double)vCount;
-                    double seed = u * 12.9898 + v * 78.233 + face * 37.719;
-                    double a = Math.max(0.0, Math.min(1.0, fu + Math.sin(seed) * 0.018));
-                    double b = Math.max(0.0, Math.min(1.0, fv + Math.cos(seed * 1.37) * 0.018));
-                    double x;
-                    double y;
-                    double z;
+        net.minecraft.client.render.DrawStyle outerStyle =
+                net.minecraft.client.render.DrawStyle.stroked(outerColor, 1.15F);
+        net.minecraft.client.render.DrawStyle innerStyle =
+                net.minecraft.client.render.DrawStyle.stroked(innerColor, 1.8F);
+        net.minecraft.world.debug.gizmo.GizmoDrawing.circle(
+                feet, (float)(radius + 0.055 + pulse * 0.035), outerStyle).ignoreOcclusion();
+        net.minecraft.world.debug.gizmo.GizmoDrawing.circle(
+                feet, (float)(radius - 0.015 + pulse * 0.018), innerStyle).ignoreOcclusion();
 
-                    switch (face) {
-                        case 0 -> { x = box.minX + (box.maxX - box.minX) * a; y = box.minY + (box.maxY - box.minY) * b; z = box.minZ; }
-                        case 1 -> { x = box.minX + (box.maxX - box.minX) * a; y = box.minY + (box.maxY - box.minY) * b; z = box.maxZ; }
-                        case 2 -> { x = box.minX; y = box.minY + (box.maxY - box.minY) * b; z = box.minZ + (box.maxZ - box.minZ) * a; }
-                        case 3 -> { x = box.maxX; y = box.minY + (box.maxY - box.minY) * b; z = box.minZ + (box.maxZ - box.minZ) * a; }
-                        case 4 -> { x = box.minX + (box.maxX - box.minX) * a; y = box.minY; z = box.minZ + (box.maxZ - box.minZ) * b; }
-                        default -> { x = box.minX + (box.maxX - box.minX) * a; y = box.maxY; z = box.minZ + (box.maxZ - box.minZ) * b; }
-                    }
+        Vec3d cameraPos = context.camera().getCameraPos();
+        Vec3d targetCenter = new Vec3d(target.getX(),
+                box.minY + (box.maxY - box.minY) * 0.58, target.getZ());
+        net.minecraft.world.debug.gizmo.GizmoDrawing.line(
+                cameraPos, targetCenter, (0xB8 << 24) | pink, 1.15F).ignoreOcclusion();
 
-                    double twinkle = 0.62 + 0.38 * Math.sin(phase + seed * 0.11);
-                    int alpha = Math.max(90, Math.min(255, (int)(235 * twinkle)));
-                    int color = (alpha << 24) | base;
-                    float size = (float)(0.035 + 0.018 * (0.5 + 0.5 * Math.sin(phase * 1.4 + seed)));
-                    net.minecraft.world.debug.gizmo.GizmoDrawing.point(new Vec3d(x, y, z), color, size);
-                }
-            }
-        }
+        double distance = Math.sqrt(target.squaredDistanceTo(client.player));
+        String label = target.getName().getString() + "  " +
+                String.format(java.util.Locale.ROOT, "%.1fm", distance);
+        net.minecraft.world.debug.gizmo.GizmoDrawing.entityLabel(
+                target, 8, label, 0xFFFFC5F0, 1.0F).ignoreOcclusion();
     }
 
     private static void renderHud(DrawContext context) {
@@ -266,32 +253,7 @@ public final class PlumPackFeatures {
                     coords, 0xFFB36BFF, coordinatesHudScale);
         }
 
-        Entity target = client.crosshairTarget instanceof EntityHitResult hit
-                && hit.getType() == HitResult.Type.ENTITY ? hit.getEntity() : null;
-        float wanted = targetEsp && target instanceof PlayerEntity && target != client.player ? 1.0F : 0.0F;
-        long now = System.nanoTime();
-        float dt = lastFrame == 0 ? 0.016F : Math.min(0.05F, (now - lastFrame) / 1_000_000_000.0F);
-        lastFrame = now;
-        targetAlpha += (wanted - targetAlpha) * Math.min(1.0F, dt * 12.0F);
 
-        if (targetAlpha > 0.02F && target instanceof PlayerEntity player) {
-            int alpha = Math.max(0, Math.min(255, (int) (targetAlpha * 255)));
-            int color = (alpha << 24) | 0x00B36BFF;
-            String name = player.getName().getString();
-            String health = String.format(java.util.Locale.ROOT, "HP %.1f / %.1f",
-                    player.getHealth(), player.getMaxHealth());
-            int w = Math.max(client.textRenderer.getWidth(name), client.textRenderer.getWidth(health)) + 22;
-            int px = (client.getWindow().getScaledWidth() - w) / 2;
-            int py = client.getWindow().getScaledHeight() / 2 + 34;
-            context.fill(px, py, px + w, py + 38, 0xB0101018);
-            context.fill(px, py, px + 2, py + 38, color);
-            context.drawText(client.textRenderer, Text.literal(name), px + 9, py + 7, 0xFFFFFFFF, true);
-            context.drawText(client.textRenderer, Text.literal(health), px + 9, py + 21, 0xFFCEB5FF, true);
-            int barW = w - 18;
-            context.fill(px + 9, py + 32, px + 9 + barW, py + 35, 0xFF38313F);
-            float ratio = Math.max(0, Math.min(1, player.getHealth() / Math.max(1, player.getMaxHealth())));
-            context.fill(px + 9, py + 32, px + 9 + (int)(barW * ratio), py + 35, color);
-        }
     }
 
     private static void panel(DrawContext c, int x, int y, String value, int accent, float scale) {

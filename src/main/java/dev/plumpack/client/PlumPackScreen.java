@@ -139,7 +139,9 @@ public final class PlumPackScreen extends Screen {
         c.drawText(textRenderer, "БЫСТРЫЙ СТАРТ", x, infoY, accent, false);
         c.drawText(textRenderer, "Выбери раздел слева — вкладки переключаются", x, infoY + 17, TEXT, false);
         c.drawText(textRenderer, "мышью или клавишами 1–4.", x, infoY + 30, MUTED, false);
-        c.drawText(textRenderer, "Right Shift — открыть GUI   •   Esc — закрыть", x, infoY + 51, MUTED, false);
+        if (showHints) {
+            c.drawText(textRenderer, "Right Shift — открыть GUI   •   Esc — закрыть", x, infoY + 51, MUTED, false);
+        }
     }
 
     private void renderModules(DrawContext c, int x, int y, int accent, int mx, int my) {
@@ -181,8 +183,10 @@ public final class PlumPackScreen extends Screen {
         drawSetting(c, x, y + 27, "Подсказки интерфейса", showHints ? "ВКЛ" : "ВЫКЛ", showHints, mx, my, accent);
         String scaleName = uiScale == 0 ? "90%" : uiScale == 2 ? "110%" : "100%";
         drawSetting(c, x, y + 72, "Размер окна", scaleName, false, mx, my, accent);
-        c.drawText(textRenderer, "Нажми на строку, чтобы изменить параметр.", x, y + 132, MUTED, false);
-        c.drawText(textRenderer, "Клавиши 1–4 быстро переключают страницы.", x, y + 148, MUTED, false);
+        if (showHints) {
+            c.drawText(textRenderer, "Нажми на строку, чтобы изменить параметр.", x, y + 132, MUTED, false);
+            c.drawText(textRenderer, "Клавиши 1–4 быстро переключают страницы.", x, y + 148, MUTED, false);
+        }
     }
 
     private void drawCard(DrawContext c, int x, int y, int w, int h, String title, String value, int accent, int mx, int my) {

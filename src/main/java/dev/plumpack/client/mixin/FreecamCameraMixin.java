@@ -17,8 +17,11 @@ public abstract class FreecamCameraMixin {
     @Inject(method = "update", at = @At("TAIL"))
     private void plumpack$moveFreecam(net.minecraft.world.World area, net.minecraft.entity.Entity focusedEntity,
                                       boolean thirdPerson, boolean inverseView, float tickProgress, CallbackInfo ci) {
-        if (!PlumPackFeatures.freecam || !PlumPackFeatures.freecamInitialized) return;
-        setPos(PlumPackFeatures.freecamX, PlumPackFeatures.freecamY, PlumPackFeatures.freecamZ);
-        setRotation(PlumPackFeatures.freecamYaw, PlumPackFeatures.freecamPitch);
+        if (PlumPackFeatures.freecam && PlumPackFeatures.freecamInitialized) {
+            setPos(PlumPackFeatures.freecamX, PlumPackFeatures.freecamY, PlumPackFeatures.freecamZ);
+            setRotation(PlumPackFeatures.freecamYaw, PlumPackFeatures.freecamPitch);
+        } else if (PlumPackFeatures.freelook) {
+            setRotation(PlumPackFeatures.freelookYaw, PlumPackFeatures.freelookPitch);
+        }
     }
 }

@@ -31,6 +31,10 @@ public final class PlumPackFeatures {
     public static boolean fpsHud = true;
     public static double aspectRatio = 4.0 / 3.0;
     public static boolean triggerBot;
+    public static boolean freecam;
+    public static double freecamX, freecamY, freecamZ;
+    public static float freecamYaw, freecamPitch;
+    public static boolean freecamInitialized;
     public static int triggerBotDelayMs = 120;
     public static double triggerBotRange = 4.0;
     private static long lastTriggerAt;
@@ -93,6 +97,7 @@ public final class PlumPackFeatures {
     }
 
     private static void updateUtilityModules(MinecraftClient client) {
+        updateFreecam(client);
         if (client.player == null || client.world == null || client.interactionManager == null) return;
         if (triggerBot && client.crosshairTarget instanceof EntityHitResult hit) {
             Entity target = hit.getEntity();
@@ -116,6 +121,30 @@ public final class PlumPackFeatures {
                 }
             }
         } else XRAY_MATCHES.clear();
+    }
+
+    private static void updateFreecam(MinecraftClient client) {
+        if (!freecam || client.player == null || client.world == null) {
+            freecamInitialized = false;
+            return;
+        }
+        if (!freecamInitialized) {
+            Vec3d start = client.player.getEyePos();
+            freecamX = start.x; freecamY = start.y; freecamZ = start.z;
+            freecamYaw = client.player.getYaw(); freecamPitch = client.player.getPitch();
+            freecamInitialized = true;
+        }
+        double speed = client.options.sprintKey.isPressed() ? 0.9 : 0.35;
+        double yaw = Math.toRadians(freecamYaw);
+        double forward = (client.options.forwardKey.isPressed() ? 1 : 0) - (client.options.backKey.isPressed() ? 1 : 0);
+        double strafe = (client.options.rightKey.isPressed() ? 1 : 0) - (client.options.leftKey.isPressed() ? 1 : 0);
+        double vertical = (client.options.jumpKey.isPressed() ? 1 : 0) - (client.options.sneakKey.isPressed() ? 1 : 0);
+        double length = Math.sqrt(forward*forward + strafe*strafe);
+        if (length > 0) { forward /= length; strafe /= length; }
+        freecamX += (-Math.sin(yaw) * forward + Math.cos(yaw) * strafe) * speed;
+        freecamZ += ( Math.cos(yaw) * forward + Math.sin(yaw) * strafe) * speed;
+        freecamY += vertical * speed;
+        client.player.setVelocity(Vec3d.ZERO);
     }
 
     private static void renderXray(net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext context) {

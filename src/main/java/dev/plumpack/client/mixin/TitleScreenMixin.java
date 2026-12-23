@@ -92,5 +92,41 @@ public abstract class TitleScreenMixin extends Screen {
         context.drawTextWithShadow(this.textRenderer, "PLUMPACK",
                 this.width - this.textRenderer.getWidth("PLUMPACK") - 12,
                 this.height - 18, 0xFF42A5FF);
+
+        // Paint animated custom surfaces over the clickable vanilla widgets.
+        // The widgets underneath keep their original hitboxes and actions.
+        int buttonWidth = Math.max(240, Math.min(340, this.width - 64));
+        int buttonHeight = 38;
+        int buttonX = (this.width - buttonWidth) / 2;
+        int y = Math.max((int)(this.height * 0.48F), logoY + 126);
+        int maxY = this.height - (buttonHeight * 3 + 24);
+        y = Math.min(y, Math.max(logoY + 92, maxY));
+        long tick = System.nanoTime();
+        plumpack$drawBlueButton(context, buttonX, y, buttonWidth, buttonHeight, "SINGLEPLAYER", mouseX, mouseY, tick);
+        plumpack$drawBlueButton(context, buttonX, y + 46, buttonWidth, buttonHeight, "MULTIPLAYER", mouseX, mouseY, tick + 420_000_000L);
+        plumpack$drawBlueButton(context, buttonX, y + 92, buttonWidth, buttonHeight, "SETTINGS", mouseX, mouseY, tick + 840_000_000L);
+        plumpack$drawBlueButton(context, 18, 18, 124, 28, "ACCOUNTS", mouseX, mouseY, tick + 250_000_000L);
+        plumpack$drawBlueButton(context, this.width - 142, 18, 124, 28, "✈ DEVELOPER", mouseX, mouseY, tick + 650_000_000L);
+    }
+
+    private void plumpack$drawBlueButton(DrawContext context, int x, int y, int w, int h,
+                                          String label, int mouseX, int mouseY, long tick) {
+        boolean hovered = mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h;
+        int border = hovered ? 0xFF48B8FF : 0xFF1768B5;
+        int base = hovered ? 0xF00B1B2C : 0xF0060B13;
+        context.fill(x, y, x + w, y + h, border);
+        context.fill(x + 1, y + 1, x + w - 1, y + h - 1, base);
+        context.fill(x + 2, y + 2, x + w - 2, y + 3, hovered ? 0xFF7BD5FF : 0xFF258BE8);
+        context.fill(x + 2, y + h - 3, x + w - 2, y + h - 2, 0xFF102C49);
+
+        int sweep = Math.floorMod((int)(tick / 7_000_000L), w + 54) - 27;
+        int glowLeft = Math.max(x + 2, Math.min(x + w - 5, x + sweep));
+        int glowRight = Math.min(x + w - 2, glowLeft + (hovered ? 34 : 22));
+        if (glowRight > glowLeft) {
+            context.fill(glowLeft, y + 4, glowRight, y + h - 4,
+                    hovered ? 0x383FAEFF : 0x202B82D8);
+        }
+        context.drawCenteredTextWithShadow(this.textRenderer, Text.literal(label),
+                x + w / 2, y + (h - 8) / 2, hovered ? 0xFFFFFFFF : 0xFFD8EFFF);
     }
 }

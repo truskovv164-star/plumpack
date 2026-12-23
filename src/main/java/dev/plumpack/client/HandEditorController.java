@@ -7,6 +7,7 @@ import net.minecraft.text.Text;
 /** Mouse interaction for moving/scaling first-person hands and HUD elements in chat. */
 public final class HandEditorController {
     private static int dragging; // 0 none, 1 main hand, 2 off hand, 3 FPS, 4 coordinates
+    private static double lastMouseX, lastMouseY;
 
     private HandEditorController() {}
 
@@ -14,21 +15,33 @@ public final class HandEditorController {
         if (button != 0 || mouseY >= height - 26) return false;
         if (fpsHudEnabled() && inside(mouseX, mouseY, hudBounds(width, true))) {
             dragging = 3;
+            lastMouseX = mouseX; lastMouseY = mouseY;
             return true;
         }
         if (coordinatesEnabled() && inside(mouseX, mouseY, hudBounds(width, false))) {
             dragging = 4;
+            lastMouseX = mouseX; lastMouseY = mouseY;
             return true;
         }
         if (inside(mouseX, mouseY, bounds(width, height, true))) {
             dragging = 1;
+            lastMouseX = mouseX; lastMouseY = mouseY;
             return true;
         }
         if (inside(mouseX, mouseY, bounds(width, height, false))) {
             dragging = 2;
+            lastMouseX = mouseX; lastMouseY = mouseY;
             return true;
         }
         return false;
+    }
+
+    public static void updateDrag(double mouseX, double mouseY, boolean buttonDown) {
+        if (dragging == 0) return;
+        if (!buttonDown) { release(); return; }
+        drag(mouseX - lastMouseX, mouseY - lastMouseY);
+        lastMouseX = mouseX;
+        lastMouseY = mouseY;
     }
 
     public static boolean drag(double dx, double dy) {

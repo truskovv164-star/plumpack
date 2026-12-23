@@ -135,15 +135,6 @@ public final class PlumPackScreen extends Screen {
         row(c,0,"Purple Sky","Фиолетовая тема неба",PlumPackFeatures.purpleSky);
         row(c,1,"Hitboxes","3D-объём сущностей: контур + заливка",PlumPackFeatures.hitboxes);
 
-        c.drawText(textRenderer,"ASPECT RATIO",cx,top+190,animatedAccent(),true);
-        c.drawText(textRenderer,String.format(java.util.Locale.ROOT,"%.2f",PlumPackFeatures.aspectRatio),cx+cw-38,top+190,WHITE,true);
-        int sx=cx, sy=top+218, sw=cw;
-        c.fill(sx,sy,sx+sw,sy+5,0xFF393342);
-        int knob=sx+(int)((PlumPackFeatures.aspectRatio-1.12)/(1.87-1.12)*sw);
-        c.fill(sx,sy,sx+sw,sy+5,PURPLE); c.fill(knob-4,sy-5,knob+4,sy+10,WHITE);
-        c.drawText(textRenderer,"1.12  —  Узко",sx,sy+17,MUTED,false);
-        c.drawText(textRenderer,"Широко  —  1.87",sx+sw-textRenderer.getWidth("Широко  —  1.87"),sy+17,MUTED,false);
-
         int[] colors={0xB36BFF,0x35D9FF,0xFF5577,0x55E6A5,0xFFD166,0xF4F0FA};
         String[] names={"PURPLE","CYAN","ROSE","MINT","GOLD","WHITE"};
         c.drawText(textRenderer,"TARGET ESP  •  ЦВЕТ ОБВОДКИ",cx,top+252,WHITE,true);

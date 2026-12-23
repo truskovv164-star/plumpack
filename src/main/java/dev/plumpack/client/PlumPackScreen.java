@@ -14,6 +14,9 @@ public final class PlumPackScreen extends Screen {
     private int selectedSettings = -1;
     private boolean draggingRatio;
     private boolean draggingHitboxAlpha;
+    private final long openedAt = System.nanoTime();
+    private long closingAt;
+    private boolean closing;
 
     public PlumPackScreen(){ super(Text.literal("PlumPack")); }
     private void layout(){
@@ -22,7 +25,18 @@ public final class PlumPackScreen extends Screen {
     }
     @Override public void render(DrawContext c,int mx,int my,float delta){
         layout();
-        c.fill(0,0,width,height,0x99000000);
+        long now = System.nanoTime();
+        float progress = closing ? 1.0F - Math.min(1.0F, (now - closingAt) / 160_000_000.0F)
+                : Math.min(1.0F, (now - openedAt) / 200_000_000.0F);
+        if (closing && progress <= 0.0F) { net.minecraft.client.MinecraftClient.getInstance().setScreen(null); return; }
+        int overlayAlpha = (int)(0x99 * progress);
+        c.fill(0,0,width,height,(overlayAlpha << 24));
+        var matrices = c.getMatrices();
+        matrices.pushMatrix();
+        float scale = 0.94F + 0.06F * progress;
+        matrices.translate(width / 2.0F, height / 2.0F);
+        matrices.scale(scale, scale);
+        matrices.translate(-width / 2.0F, -height / 2.0F);
         c.fill(left,top,left+pw,top+ph,BG);
         c.fill(left,top,left+pw,top+3,animatedAccent());
         c.fill(left,top,left+side,top+ph,0xFF0B0B11);
@@ -46,6 +60,7 @@ public final class PlumPackScreen extends Screen {
             case 2 -> visuals(c,mx,my);
             case 3 -> settings(c);
         }
+        matrices.popMatrix();
     }
     private void overview(DrawContext c){
         card(c,cx,top+82,cw,65,"PLUMPACK","Лёгкий клиент Fabric с AMOLED-интерфейсом");
@@ -202,7 +217,7 @@ public final class PlumPackScreen extends Screen {
         return super.mouseDragged(click,dx,dy);
     }
     @Override public boolean mouseReleased(Click click){draggingRatio=false;draggingHitboxAlpha=false;return super.mouseReleased(click);}
-    @Override public boolean keyPressed(KeyInput input){int key=input.key();if(key>=49&&key<=52){tab=key-49;return true;}return super.keyPressed(input);}
+    @Override public boolean keyPressed(KeyInput input){int key=input.key();if(key==256&&!closing){closing=true;closingAt=System.nanoTime();return true;}if(key>=49&&key<=52){tab=key-49;return true;}return super.keyPressed(input);}
     @Override public void removed(){PlumPackConfig.save();}
     @Override public boolean shouldPause(){return false;}
 }

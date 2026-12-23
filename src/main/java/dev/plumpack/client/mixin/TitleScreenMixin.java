@@ -1,7 +1,7 @@
 package dev.plumpack.client.mixin;
 
-import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.TitleScreen;
@@ -11,9 +11,7 @@ import net.minecraft.client.gui.screen.option.OptionsScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -22,9 +20,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class TitleScreenMixin extends Screen {
     private static final Identifier PLUMPACK_BACKGROUND =
             Identifier.of("plumpack", "textures/gui/neptune_background.png");
-
-    @Shadow @Final protected MinecraftClient client;
-    @Shadow protected abstract void clearChildren();
 
     protected TitleScreenMixin(Text title) {
         super(title);
@@ -42,27 +37,30 @@ public abstract class TitleScreenMixin extends Screen {
 
     @Inject(method = "init", at = @At("TAIL"))
     private void plumpack$buildMenu(CallbackInfo ci) {
+        // clearChildren() is inherited from Screen; it must not be declared as a
+        // @Shadow because TitleScreen does not declare this method itself.
         this.clearChildren();
 
+        MinecraftClient client = MinecraftClient.getInstance();
         int buttonWidth = Math.min(330, this.width - 40);
         int buttonHeight = 38;
         int x = (this.width - buttonWidth) / 2;
         int y = this.height / 2 - 18;
 
         this.addDrawableChild(ButtonWidget.builder(Text.literal("Singleplayer"),
-                button -> this.client.setScreen(new SelectWorldScreen((Screen) (Object) this)))
+                button -> client.setScreen(new SelectWorldScreen((Screen) (Object) this)))
                 .dimensions(x, y, buttonWidth, buttonHeight).build());
 
         this.addDrawableChild(ButtonWidget.builder(Text.literal("Multiplayer"),
-                button -> this.client.setScreen(new MultiplayerScreen((Screen) (Object) this)))
+                button -> client.setScreen(new MultiplayerScreen((Screen) (Object) this)))
                 .dimensions(x, y + 48, buttonWidth, buttonHeight).build());
 
         this.addDrawableChild(ButtonWidget.builder(Text.literal("Settings"),
-                button -> this.client.setScreen(new OptionsScreen((Screen) (Object) this, this.client.options)))
+                button -> client.setScreen(new OptionsScreen((Screen) (Object) this, client.options)))
                 .dimensions(x + 30, y + 104, buttonWidth - 60, buttonHeight).build());
 
         this.addDrawableChild(ButtonWidget.builder(Text.literal("Accounts"),
-                button -> this.client.setScreen(new PlumAccountsScreen((Screen) (Object) this)))
+                button -> client.setScreen(new PlumAccountsScreen((Screen) (Object) this)))
                 .dimensions(18, 18, 112, 26).build());
     }
 

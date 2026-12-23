@@ -11,6 +11,7 @@ import net.minecraft.client.gui.screen.option.OptionsScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.Util;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -62,6 +63,10 @@ public abstract class TitleScreenMixin extends Screen {
         this.addDrawableChild(ButtonWidget.builder(Text.literal("Accounts"),
                 button -> client.setScreen(new PlumAccountsScreen((Screen) (Object) this)))
                 .dimensions(18, 18, 112, 26).build());
+
+        this.addDrawableChild(ButtonWidget.builder(Text.literal("✈ Разработчик"),
+                button -> Util.getOperatingSystem().open("https://t.me/plumstingray"))
+                .dimensions(this.width - 142, 18, 124, 26).build());
     }
 
     @Inject(method = "render", at = @At("TAIL"))
@@ -72,9 +77,13 @@ public abstract class TitleScreenMixin extends Screen {
         int logoWidth = Math.min(390, this.width - 30);
         int left = (this.width - logoWidth) / 2;
         context.fill(left - 8, logoY - 12, left + logoWidth + 8, logoY + 45, 0xA0000000);
+        context.fill(this.width / 2 - 26, logoY - 18, this.width / 2 + 26, logoY + 34, 0xFF1A1025);
+        context.fill(this.width / 2 - 26, logoY - 18, this.width / 2 - 23, logoY + 34, 0xFFB36BFF);
+        context.drawCenteredTextWithShadow(this.textRenderer, Text.literal("P"),
+                this.width / 2, logoY - 5, 0xFFB36BFF);
         context.drawCenteredTextWithShadow(this.textRenderer, Text.literal("PLUM CLIENT"),
-                this.width / 2, logoY, 0xFF42A5FF);
-        context.drawTextWithShadow(this.textRenderer, "Plum Client  •  Minecraft 1.21.11  •  Fabric",
+                this.width / 2, logoY + 42, 0xFFF4F0FA);
+        context.drawTextWithShadow(this.textRenderer, "Plum Client  •  Minecraft 1.21.11",
                 12, this.height - 18, 0xFFB7D9FF);
         context.drawTextWithShadow(this.textRenderer, "PLUMPACK",
                 this.width - this.textRenderer.getWidth("PLUMPACK") - 12,

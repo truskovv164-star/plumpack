@@ -25,20 +25,6 @@ public abstract class ChatHandEditorMixin {
     }
 
 
-    @Inject(method = "mouseDragged", at = @At("HEAD"), cancellable = true)
-    private void plumpack$dragHand(Click click, double offsetX, double offsetY,
-            CallbackInfoReturnable<Boolean> cir) {
-        if (HandEditorController.drag(offsetX, offsetY)) {
-            cir.setReturnValue(true);
-        }
-    }
-
-    @Inject(method = "mouseReleased", at = @At("HEAD"), cancellable = true)
-    private void plumpack$releaseHand(Click click, CallbackInfoReturnable<Boolean> cir) {
-        if (HandEditorController.release()) {
-            cir.setReturnValue(true);
-        }
-    }
 
     @Inject(method = "mouseScrolled", at = @At("HEAD"), cancellable = true)
     private void plumpack$scaleHand(double mouseX, double mouseY, double horizontalAmount,

@@ -225,7 +225,7 @@ public final class PlumPackFeatures {
         net.minecraft.world.debug.gizmo.GizmoDrawing.circle(
                 feet, (float)(radius - 0.015 + pulse * 0.018), innerStyle).ignoreOcclusion();
 
-        Vec3d cameraPos = context.camera().getCameraPos();
+        Vec3d cameraPos = client.gameRenderer.getCamera().getCameraPos();
         Vec3d targetCenter = new Vec3d(target.getX(),
                 box.minY + (box.maxY - box.minY) * 0.58, target.getZ());
         net.minecraft.world.debug.gizmo.GizmoDrawing.line(

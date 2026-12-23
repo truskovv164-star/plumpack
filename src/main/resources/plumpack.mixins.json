@@ -6,7 +6,8 @@
     "TitleScreenMixin",
     "TargetOutlineMixin",
     "FirstPersonHandMixin",
-    "ChatHandEditorMixin"
+    "ChatHandEditorMixin",
+    "GameRendererAspectRatioMixin"
   ],
   "injectors": {
     "defaultRequire": 1

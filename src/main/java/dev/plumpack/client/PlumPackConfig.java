@@ -42,6 +42,12 @@ public final class PlumPackConfig {
         PlumPackFeatures.offHandX = readFloat(p, "offHandX", 0.0F);
         PlumPackFeatures.offHandY = readFloat(p, "offHandY", 0.0F);
         PlumPackFeatures.offHandScale = clampScale(readFloat(p, "offHandScale", 1.0F));
+        PlumPackFeatures.fpsHudX = readFloat(p, "fpsHudX", 8.0F);
+        PlumPackFeatures.fpsHudY = readFloat(p, "fpsHudY", 8.0F);
+        PlumPackFeatures.fpsHudScale = clampScale(readFloat(p, "fpsHudScale", 1.0F));
+        PlumPackFeatures.coordinatesHudX = readFloat(p, "coordinatesHudX", 8.0F);
+        PlumPackFeatures.coordinatesHudY = readFloat(p, "coordinatesHudY", 30.0F);
+        PlumPackFeatures.coordinatesHudScale = clampScale(readFloat(p, "coordinatesHudScale", 1.0F));
     }
 
     public static void save() {
@@ -63,6 +69,12 @@ public final class PlumPackConfig {
         p.setProperty("offHandX", Float.toString(PlumPackFeatures.offHandX));
         p.setProperty("offHandY", Float.toString(PlumPackFeatures.offHandY));
         p.setProperty("offHandScale", Float.toString(PlumPackFeatures.offHandScale));
+        p.setProperty("fpsHudX", Float.toString(PlumPackFeatures.fpsHudX));
+        p.setProperty("fpsHudY", Float.toString(PlumPackFeatures.fpsHudY));
+        p.setProperty("fpsHudScale", Float.toString(PlumPackFeatures.fpsHudScale));
+        p.setProperty("coordinatesHudX", Float.toString(PlumPackFeatures.coordinatesHudX));
+        p.setProperty("coordinatesHudY", Float.toString(PlumPackFeatures.coordinatesHudY));
+        p.setProperty("coordinatesHudScale", Float.toString(PlumPackFeatures.coordinatesHudScale));
 
         try {
             Files.createDirectories(FILE.getParent());

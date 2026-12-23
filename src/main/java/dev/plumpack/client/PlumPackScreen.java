@@ -11,6 +11,7 @@ public final class PlumPackScreen extends Screen {
     private static final int WHITE=0xFFF4F0FA, MUTED=0xFF9993A5, PURPLE=0xFFB36BFF;
     private static final String[] TABS={"Обзор","Модули","Визуал","Настройки"};
     private int tab, left, top, pw, ph, side, cx, cw;
+    private int selectedSettings = -1;
     private boolean draggingRatio;
     private boolean draggingHitboxAlpha;
 
@@ -55,10 +56,44 @@ public final class PlumPackScreen extends Screen {
     private void modules(DrawContext c,int mx,int my){
         row(c,0,"Optimizer","Снижает визуальную нагрузку",PlumPackFeatures.optimizer);
         row(c,1,"FPS Boost","Отдельный быстрый режим частиц",PlumPackFeatures.fpsBoost);
-        row(c,2,"Target ESP","Анимированная карточка цели под прицелом",PlumPackFeatures.targetEsp);
-        row(c,3,"Coordinates HUD","Координаты в левом верхнем углу",PlumPackFeatures.coordinates);
-        row(c,4,"FPS Counter","Счётчик FPS",PlumPackFeatures.fpsHud);
-        c.drawText(textRenderer,"Optimizer и FPS Boost можно включать независимо.",cx,top+355,MUTED,false);
+        row(c,2,"Target ESP","Анимированные точки на хитбоксе цели",PlumPackFeatures.targetEsp);
+        row(c,3,"Coordinates HUD","Координаты на экране",PlumPackFeatures.coordinates);
+        row(c,4,"FPS Counter","Счётчик кадров",PlumPackFeatures.fpsHud);
+        row(c,5,"TriggerBot","Автоатака по существу под прицелом",PlumPackFeatures.triggerBot);
+        row(c,6,"Xray","Подсветка выбранных блоков",PlumPackFeatures.xray);
+        c.drawText(textRenderer,"ЛКМ — включить • ПКМ — настройки модуля",cx,top+443,MUTED,false);
+        if(selectedSettings==5) triggerSettings(c);
+        if(selectedSettings==6) xraySettings(c);
+    }
+    private void triggerSettings(DrawContext c){
+        int y=top+80;
+        c.fill(cx+cw-190,y,cx+cw,y+145,0xFF211A2B);
+        c.drawText(textRenderer,"TRIGGERBOT SETTINGS",cx+cw-180,y+10,PURPLE,true);
+        c.drawText(textRenderer,"Задержка: "+PlumPackFeatures.triggerBotDelayMs+" ms",cx+cw-180,y+34,WHITE,false);
+        c.fill(cx+cw-180,y+55,cx+cw-12,y+60,0xFF51465C);
+        int k=cx+cw-180+(int)(PlumPackFeatures.triggerBotDelayMs/1000.0*168);
+        c.fill(k-3,y+51,k+3,y+64,PURPLE);
+        c.drawText(textRenderer,String.format(java.util.Locale.ROOT,"Дистанция: %.1f",PlumPackFeatures.triggerBotRange),cx+cw-180,y+78,WHITE,false);
+        c.fill(cx+cw-180,y+99,cx+cw-12,y+104,0xFF51465C);
+        k=cx+cw-180+(int)((PlumPackFeatures.triggerBotRange-1.0)/5.0*168);
+        c.fill(k-3,y+95,k+3,y+108,PURPLE);
+        c.drawText(textRenderer,"ПКМ по модулю закрывает",cx+cw-180,y+122,MUTED,false);
+    }
+    private void xraySettings(DrawContext c){
+        int y=top+80;
+        c.fill(cx+cw-190,y,cx+cw,y+210,0xFF211A2B);
+        c.drawText(textRenderer,"XRAY BLOCKS",cx+cw-180,y+10,PURPLE,true);
+        String[] labels={"Алмазная руда","Железная руда","Спавнер","Сундук","Бочка"};
+        boolean[] values={PlumPackFeatures.xrayDiamond,PlumPackFeatures.xrayIron,PlumPackFeatures.xraySpawner,PlumPackFeatures.xrayChest,PlumPackFeatures.xrayBarrel};
+        for(int i=0;i<labels.length;i++){
+            int yy=y+32+i*23;
+            c.drawText(textRenderer,labels[i],cx+cw-180,yy,WHITE,false);
+            c.fill(cx+cw-24,yy-2,cx+cw-12,yy+10,values[i]?PURPLE:0xFF51465C);
+        }
+        c.drawText(textRenderer,"Радиус: "+PlumPackFeatures.xrayRange+" блоков",cx+cw-180,y+154,WHITE,false);
+        c.fill(cx+cw-180,y+177,cx+cw-12,y+182,0xFF51465C);
+        int k=cx+cw-180+(int)((PlumPackFeatures.xrayRange-4)/44.0*168);
+        c.fill(k-3,y+173,k+3,y+186,PURPLE);
     }
     private void visuals(DrawContext c,int mx,int my){
         row(c,0,"Purple Sky","Фиолетовая тема неба",PlumPackFeatures.purpleSky);
@@ -119,12 +154,25 @@ public final class PlumPackScreen extends Screen {
     @Override public boolean mouseClicked(Click click, boolean doubleClick){
         double mx=click.x(), my=click.y();
         int button=click.button();
-        if(button!=0)return super.mouseClicked(click,doubleClick);
+        if(button!=0 && button!=1)return super.mouseClicked(click,doubleClick);
         layout();
         for(int i=0;i<TABS.length;i++){int y=top+76+i*42;if(mx>=left+10&&mx<left+side-10&&my>=y&&my<y+32){tab=i;return true;}}
         if(tab==1){
-            for(int i=0;i<5;i++){int y=top+80+i*54;if(mx>=cx&&mx<cx+cw&&my>=y&&my<y+45){
-                switch(i){case 0->PlumPackFeatures.optimizer=!PlumPackFeatures.optimizer;case 1->PlumPackFeatures.fpsBoost=!PlumPackFeatures.fpsBoost;case 2->PlumPackFeatures.targetEsp=!PlumPackFeatures.targetEsp;case 3->PlumPackFeatures.coordinates=!PlumPackFeatures.coordinates;case 4->PlumPackFeatures.fpsHud=!PlumPackFeatures.fpsHud;}return true;}}
+            if(selectedSettings==5 && button==0 && mx>=cx+cw-190 && my>=top+80 && mx<=cx+cw){
+                int sy=(int)my-(top+80);
+                if(sy>=48&&sy<=68) PlumPackFeatures.triggerBotDelayMs=Math.max(0,Math.min(1000,(int)((mx-(cx+cw-180))/168.0*1000)));
+                if(sy>=92&&sy<=112) PlumPackFeatures.triggerBotRange=Math.max(1.0,Math.min(6.0,1.0+(mx-(cx+cw-180))/168.0*5.0));
+                return true;
+            }
+            if(selectedSettings==6 && button==0 && mx>=cx+cw-190 && my>=top+80 && mx<=cx+cw){
+                int sy=(int)my-(top+80);
+                if(sy>=28&&sy<147){int idx=(sy-28)/23;switch(idx){case 0->PlumPackFeatures.xrayDiamond=!PlumPackFeatures.xrayDiamond;case 1->PlumPackFeatures.xrayIron=!PlumPackFeatures.xrayIron;case 2->PlumPackFeatures.xraySpawner=!PlumPackFeatures.xraySpawner;case 3->PlumPackFeatures.xrayChest=!PlumPackFeatures.xrayChest;case 4->PlumPackFeatures.xrayBarrel=!PlumPackFeatures.xrayBarrel;}return true;}
+                if(sy>=170&&sy<=190){PlumPackFeatures.xrayRange=Math.max(4,Math.min(48,4+(int)((mx-(cx+cw-180))/168.0*44)));return true;}
+            }
+            for(int i=0;i<7;i++){int y=top+80+i*54;if(mx>=cx&&mx<cx+cw&&my>=y&&my<y+45){
+                if(button==1 && (i==5||i==6)){selectedSettings=selectedSettings==i?-1:i;return true;}
+                if(button==1)return true;
+                switch(i){case 0->PlumPackFeatures.optimizer=!PlumPackFeatures.optimizer;case 1->PlumPackFeatures.fpsBoost=!PlumPackFeatures.fpsBoost;case 2->PlumPackFeatures.targetEsp=!PlumPackFeatures.targetEsp;case 3->PlumPackFeatures.coordinates=!PlumPackFeatures.coordinates;case 4->PlumPackFeatures.fpsHud=!PlumPackFeatures.fpsHud;case 5->PlumPackFeatures.triggerBot=!PlumPackFeatures.triggerBot;case 6->PlumPackFeatures.xray=!PlumPackFeatures.xray;}return true;}}
         } else if(tab==2){
             int y=top+80;if(mx>=cx&&mx<cx+cw&&my>=y&&my<y+45){PlumPackFeatures.purpleSky=!PlumPackFeatures.purpleSky;return true;}
             y=top+134;if(mx>=cx&&mx<cx+cw&&my>=y&&my<y+45){PlumPackFeatures.hitboxes=!PlumPackFeatures.hitboxes;return true;}

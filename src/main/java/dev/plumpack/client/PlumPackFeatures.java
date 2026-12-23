@@ -207,7 +207,7 @@ public final class PlumPackFeatures {
         double pulse = 0.5 + 0.5 * Math.sin(phase);
         Box box = target.getBoundingBox();
         double radius = Math.max(box.maxX - box.minX, box.maxZ - box.minZ) * 0.5 + 0.22;
-        Vec3d feet = new Vec3d(target.getX(), box.minY + 0.035, target.getZ());
+        // Float both rings smoothly around the target instead of locking them to the ground.\n        double verticalBob = 0.43 + 0.30 * Math.sin(phase * 1.35);\n        Vec3d feet = new Vec3d(target.getX(), box.minY + verticalBob, target.getZ());
 
         int purple = targetEspColor & 0xFFFFFF;
         int pink = 0xFF69C8;

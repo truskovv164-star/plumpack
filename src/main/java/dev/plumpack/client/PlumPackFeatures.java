@@ -4,6 +4,8 @@ import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.entity.Entity;
+import net.minecraft.particle.ParticlesMode;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.hit.EntityHitResult;
@@ -21,11 +23,26 @@ public final class PlumPackFeatures {
 
     private static float targetAlpha;
     private static long lastFrame;
+    private static ParticlesMode previousParticles;
+    private static boolean performanceApplied;
 
     private PlumPackFeatures() {}
 
     public static void initialize() {
         HudRenderCallback.EVENT.register((context, tickCounter) -> renderHud(context));
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (client.options == null) return;
+            boolean performanceMode = optimizer || fpsBoost;
+            if (performanceMode && !performanceApplied) {
+                previousParticles = client.options.getParticles().getValue();
+                client.options.getParticles().setValue(ParticlesMode.MINIMAL);
+                performanceApplied = true;
+            } else if (!performanceMode && performanceApplied) {
+                if (previousParticles != null) client.options.getParticles().setValue(previousParticles);
+                previousParticles = null;
+                performanceApplied = false;
+            }
+        });
     }
 
     private static void renderHud(DrawContext context) {

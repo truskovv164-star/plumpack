@@ -24,7 +24,7 @@ public final class PlumPackFeatures {
     public static boolean purpleSky;
     public static boolean coordinates = true;
     public static boolean fpsHud = true;
-    public static double aspectRatio = 1.78;
+    public static double aspectRatio = 4.0 / 3.0;
 
     // First-person hand/item editor offsets in screen pixels and independent scales.
     public static float mainHandX;

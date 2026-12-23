@@ -4,30 +4,20 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.text.Text;
 
-/** Mouse interaction for moving and scaling the actual first-person hands while chat is open. */
+/** Mouse interaction for moving/scaling first-person hands and HUD elements in chat. */
 public final class HandEditorController {
-    private static int dragging; // 0 = none, 1 = main hand, 2 = off hand, 3 = FPS, 4 = coordinates
+    private static int dragging; // 0 none, 1 main hand, 2 off hand, 3 FPS, 4 coordinates
 
     private HandEditorController() {}
 
     public static boolean begin(double mouseX, double mouseY, int button, int width, int height) {
         if (button != 0 || mouseY >= height - 26) return false;
-        if (inside(mouseX, mouseY, hudBounds(width, true))) {
+        if (fpsHudEnabled() && inside(mouseX, mouseY, hudBounds(width, true))) {
             dragging = 3;
             return true;
         }
-        if (inside(mouseX, mouseY, hudBounds(width, false))) {
+        if (coordinatesEnabled() && inside(mouseX, mouseY, hudBounds(width, false))) {
             dragging = 4;
-            return true;
-        }
-        if (inside(mouseX, mouseY, hudBounds(width, true))) {
-            PlumPackFeatures.fpsHudScale = clampScale(PlumPackFeatures.fpsHudScale + (float) amount * 0.06F);
-            PlumPackConfig.save();
-            return true;
-        }
-        if (inside(mouseX, mouseY, hudBounds(width, false))) {
-            PlumPackFeatures.coordinatesHudScale = clampScale(PlumPackFeatures.coordinatesHudScale + (float) amount * 0.06F);
-            PlumPackConfig.save();
             return true;
         }
         if (inside(mouseX, mouseY, bounds(width, height, true))) {
@@ -42,27 +32,29 @@ public final class HandEditorController {
     }
 
     public static boolean drag(double dx, double dy) {
-        if (dragging == 3) {
-            PlumPackFeatures.fpsHudX = clampScreen(PlumPackFeatures.fpsHudX + (float) dx);
-            PlumPackFeatures.fpsHudY = clampScreen(PlumPackFeatures.fpsHudY + (float) dy);
-            return true;
+        switch (dragging) {
+            case 1 -> {
+                PlumPackFeatures.mainHandX = clampOffset(PlumPackFeatures.mainHandX + (float) dx);
+                PlumPackFeatures.mainHandY = clampOffset(PlumPackFeatures.mainHandY + (float) dy);
+                return true;
+            }
+            case 2 -> {
+                PlumPackFeatures.offHandX = clampOffset(PlumPackFeatures.offHandX + (float) dx);
+                PlumPackFeatures.offHandY = clampOffset(PlumPackFeatures.offHandY + (float) dy);
+                return true;
+            }
+            case 3 -> {
+                PlumPackFeatures.fpsHudX = clampScreen(PlumPackFeatures.fpsHudX + (float) dx);
+                PlumPackFeatures.fpsHudY = clampScreen(PlumPackFeatures.fpsHudY + (float) dy);
+                return true;
+            }
+            case 4 -> {
+                PlumPackFeatures.coordinatesHudX = clampScreen(PlumPackFeatures.coordinatesHudX + (float) dx);
+                PlumPackFeatures.coordinatesHudY = clampScreen(PlumPackFeatures.coordinatesHudY + (float) dy);
+                return true;
+            }
+            default -> { return false; }
         }
-        if (dragging == 4) {
-            PlumPackFeatures.coordinatesHudX = clampScreen(PlumPackFeatures.coordinatesHudX + (float) dx);
-            PlumPackFeatures.coordinatesHudY = clampScreen(PlumPackFeatures.coordinatesHudY + (float) dy);
-            return true;
-        }
-        if (dragging == 1) {
-            PlumPackFeatures.mainHandX = clampOffset(PlumPackFeatures.mainHandX + (float) dx);
-            PlumPackFeatures.mainHandY = clampOffset(PlumPackFeatures.mainHandY + (float) dy);
-            return true;
-        }
-        if (dragging == 2) {
-            PlumPackFeatures.offHandX = clampOffset(PlumPackFeatures.offHandX + (float) dx);
-            PlumPackFeatures.offHandY = clampOffset(PlumPackFeatures.offHandY + (float) dy);
-            return true;
-        }
-        return false;
     }
 
     public static boolean release() {
@@ -73,6 +65,16 @@ public final class HandEditorController {
     }
 
     public static boolean scroll(double mouseX, double mouseY, double amount, int width, int height) {
+        if (fpsHudEnabled() && inside(mouseX, mouseY, hudBounds(width, true))) {
+            PlumPackFeatures.fpsHudScale = clampScale(PlumPackFeatures.fpsHudScale + (float) amount * 0.06F);
+            PlumPackConfig.save();
+            return true;
+        }
+        if (coordinatesEnabled() && inside(mouseX, mouseY, hudBounds(width, false))) {
+            PlumPackFeatures.coordinatesHudScale = clampScale(PlumPackFeatures.coordinatesHudScale + (float) amount * 0.06F);
+            PlumPackConfig.save();
+            return true;
+        }
         if (inside(mouseX, mouseY, bounds(width, height, true))) {
             PlumPackFeatures.mainHandScale = clampScale(PlumPackFeatures.mainHandScale + (float) amount * 0.06F);
             PlumPackConfig.save();
@@ -91,16 +93,18 @@ public final class HandEditorController {
         if (client.player == null) return;
         Bounds main = bounds(width, height, true);
         Bounds off = bounds(width, height, false);
-        boolean mainHover = inside(mouseX, mouseY, main);
-        boolean offHover = inside(mouseX, mouseY, off);
-        if (mainHover || dragging == 1) outline(context, main, 0xFFE0A6FF);
-        if (offHover || dragging == 2) outline(context, off, 0xFF75E8FF);
-        Bounds fps = hudBounds(width, true);
-        Bounds coords = hudBounds(width, false);
-        if (inside(mouseX, mouseY, fps) || dragging == 3) outline(context, fps, 0xFFB36BFF);
-        if (inside(mouseX, mouseY, coords) || dragging == 4) outline(context, coords, 0xFFB36BFF);
+        if (inside(mouseX, mouseY, main) || dragging == 1) outline(context, main, 0xFFE0A6FF);
+        if (inside(mouseX, mouseY, off) || dragging == 2) outline(context, off, 0xFF75E8FF);
+        if (fpsHudEnabled()) {
+            Bounds fps = hudBounds(width, true);
+            if (inside(mouseX, mouseY, fps) || dragging == 3) outline(context, fps, 0xFFB36BFF);
+        }
+        if (coordinatesEnabled()) {
+            Bounds coords = hudBounds(width, false);
+            if (inside(mouseX, mouseY, coords) || dragging == 4) outline(context, coords, 0xFFB36BFF);
+        }
         context.drawText(client.textRenderer,
-                Text.literal("PLUM HUD EDITOR  •  перетащи элемент  •  колесо — размер"),
+                Text.literal("PLUM HUD EDITOR  •  зажми элемент и перетащи  •  колесо — размер"),
                 8, height - 38, 0xFFE0A6FF, true);
     }
 
@@ -116,36 +120,25 @@ public final class HandEditorController {
         return mainHand ? PlumPackFeatures.mainHandScale : PlumPackFeatures.offHandScale;
     }
 
-    private static float clampScreen(float value) {
-        return Math.max(-3000.0F, Math.min(3000.0F, value));
-    }
+    private static boolean fpsHudEnabled() { return PlumPackFeatures.fpsHud; }
+    private static boolean coordinatesEnabled() { return PlumPackFeatures.coordinates; }
 
     private static Bounds hudBounds(int width, boolean fps) {
         MinecraftClient client = MinecraftClient.getInstance();
         float x = fps ? PlumPackFeatures.fpsHudX : PlumPackFeatures.coordinatesHudX;
         float y = fps ? PlumPackFeatures.fpsHudY : PlumPackFeatures.coordinatesHudY;
         float scale = fps ? PlumPackFeatures.fpsHudScale : PlumPackFeatures.coordinatesHudScale;
-        String label;
-        if (fps) {
-            label = "FPS  " + client.getCurrentFps();
-        } else if (client.player != null) {
-            label = String.format(java.util.Locale.ROOT, "XYZ  %.1f  %.1f  %.1f",
+        String label = fps ? "FPS  " + client.getCurrentFps()
+                : String.format(java.util.Locale.ROOT, "XYZ  %.1f  %.1f  %.1f",
                     client.player.getX(), client.player.getY(), client.player.getZ());
-        } else {
-            label = "XYZ  0.0  0.0  0.0";
-        }
         float w = (client.textRenderer.getWidth(label) + 16) * scale;
         float h = 18 * scale;
         return new Bounds(x, y, x + w, y + h);
     }
 
-    private static float clampOffset(float value) {
-        return Math.max(-1200.0F, Math.min(1200.0F, value));
-    }
-
-    private static float clampScale(float value) {
-        return Math.max(0.35F, Math.min(2.5F, value));
-    }
+    private static float clampOffset(float value) { return Math.max(-1200.0F, Math.min(1200.0F, value)); }
+    private static float clampScreen(float value) { return Math.max(-3000.0F, Math.min(3000.0F, value)); }
+    private static float clampScale(float value) { return Math.max(0.35F, Math.min(2.5F, value)); }
 
     private static Bounds bounds(int width, int height, boolean main) {
         float scale = scale(main);

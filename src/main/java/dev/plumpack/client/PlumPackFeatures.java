@@ -103,6 +103,16 @@ public final class PlumPackFeatures {
 
     private static void updateUtilityModules(MinecraftClient client) {
         updateFreecam(client);
+        if (autoSprint && client.player != null && client.world != null) {
+            boolean canSprint = client.options.forwardKey.isPressed()
+                    && !client.options.sneakKey.isPressed()
+                    && !client.player.isUsingItem()
+                    && !client.player.isTouchingWater()
+                    && !client.player.isInLava()
+                    && !client.player.hasVehicle()
+                    && client.player.getHungerManager().getFoodLevel() > 6;
+            client.player.setSprinting(canSprint);
+        }
         if (client.player == null || client.world == null || client.interactionManager == null) return;
         if (triggerBot && client.crosshairTarget instanceof EntityHitResult hit) {
             Entity target = hit.getEntity();

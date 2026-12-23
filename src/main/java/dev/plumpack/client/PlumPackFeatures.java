@@ -121,44 +121,41 @@ public final class PlumPackFeatures {
         double phase = now / 420_000_000.0;
         int base = targetEspColor & 0xFFFFFF;
 
-        // A regular surface lattice with a small deterministic offset gives a
-        // star-field appearance without flickering or allocating random values.
+        // A two-dimensional lattice is generated independently on each of
+        // the six faces, so the particles cover the complete hitbox surface.
         for (int face = 0; face < 6; face++) {
-            double uMin = (face < 2) ? box.minX : box.minZ;
-            double uMax = (face < 2) ? box.maxX : box.maxZ;
-            double vMin = box.minY;
-            double vMax = box.maxY;
-            int uCount = Math.max(2, (int)Math.ceil((uMax - uMin) / spacing));
-            int vCount = Math.max(2, (int)Math.ceil((vMax - vMin) / spacing));
+            double uSpan = (face == 2 || face == 3)
+                    ? box.maxZ - box.minZ : box.maxX - box.minX;
+            double vSpan = (face == 4 || face == 5)
+                    ? box.maxZ - box.minZ : box.maxY - box.minY;
+            int uCount = Math.max(2, (int)Math.ceil(uSpan / spacing));
+            int vCount = Math.max(2, (int)Math.ceil(vSpan / spacing));
 
             for (int u = 0; u <= uCount; u++) {
                 for (int v = 0; v <= vCount; v++) {
                     double fu = u / (double)uCount;
                     double fv = v / (double)vCount;
-                    double seed = (u * 12.9898 + v * 78.233 + face * 37.719);
-                    double jitterU = Math.sin(seed) * 0.018;
-                    double jitterV = Math.cos(seed * 1.37) * 0.018;
-                    double a = Math.max(0.0, Math.min(1.0, fu + jitterU));
-                    double b = Math.max(0.0, Math.min(1.0, fv + jitterV));
-                    double x = box.minX + (box.maxX - box.minX) * a;
-                    double y = box.minY + (box.maxY - box.minY) * b;
-                    double z = box.minZ + (box.maxZ - box.minZ) * a;
-                    Vec3d point;
+                    double seed = u * 12.9898 + v * 78.233 + face * 37.719;
+                    double a = Math.max(0.0, Math.min(1.0, fu + Math.sin(seed) * 0.018));
+                    double b = Math.max(0.0, Math.min(1.0, fv + Math.cos(seed * 1.37) * 0.018));
+                    double x;
+                    double y;
+                    double z;
 
                     switch (face) {
-                        case 0 -> point = new Vec3d(x, y, box.minZ);
-                        case 1 -> point = new Vec3d(x, y, box.maxZ);
-                        case 2 -> point = new Vec3d(box.minX, y, z);
-                        case 3 -> point = new Vec3d(box.maxX, y, z);
-                        case 4 -> point = new Vec3d(x, box.minY, z);
-                        default -> point = new Vec3d(x, box.maxY, z);
+                        case 0 -> { x = box.minX + (box.maxX - box.minX) * a; y = box.minY + (box.maxY - box.minY) * b; z = box.minZ; }
+                        case 1 -> { x = box.minX + (box.maxX - box.minX) * a; y = box.minY + (box.maxY - box.minY) * b; z = box.maxZ; }
+                        case 2 -> { x = box.minX; y = box.minY + (box.maxY - box.minY) * b; z = box.minZ + (box.maxZ - box.minZ) * a; }
+                        case 3 -> { x = box.maxX; y = box.minY + (box.maxY - box.minY) * b; z = box.minZ + (box.maxZ - box.minZ) * a; }
+                        case 4 -> { x = box.minX + (box.maxX - box.minX) * a; y = box.minY; z = box.minZ + (box.maxZ - box.minZ) * b; }
+                        default -> { x = box.minX + (box.maxX - box.minX) * a; y = box.maxY; z = box.minZ + (box.maxZ - box.minZ) * b; }
                     }
 
                     double twinkle = 0.62 + 0.38 * Math.sin(phase + seed * 0.11);
                     int alpha = Math.max(90, Math.min(255, (int)(235 * twinkle)));
                     int color = (alpha << 24) | base;
                     float size = (float)(0.035 + 0.018 * (0.5 + 0.5 * Math.sin(phase * 1.4 + seed)));
-                    net.minecraft.world.debug.gizmo.GizmoDrawing.point(point, color, size);
+                    net.minecraft.world.debug.gizmo.GizmoDrawing.point(new Vec3d(x, y, z), color, size);
                 }
             }
         }

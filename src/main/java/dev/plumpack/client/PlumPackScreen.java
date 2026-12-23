@@ -2,6 +2,8 @@ package dev.plumpack.client;
 
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.input.Click;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.text.Text;
 
 public final class PlumPackScreen extends Screen {
@@ -86,8 +88,10 @@ public final class PlumPackScreen extends Screen {
         c.drawText(textRenderer,title,x+13,y+13,PURPLE,false);
         c.drawText(textRenderer,desc,x+13,y+34,WHITE,false);
     }
-    @Override public boolean mouseClicked(double mx,double my,int button){
-        if(button!=0)return super.mouseClicked(mx,my,button);
+    @Override public boolean mouseClicked(Click click, boolean doubleClick){
+        double mx=click.x(), my=click.y();
+        int button=click.button();
+        if(button!=0)return super.mouseClicked(click,doubleClick);
         layout();
         for(int i=0;i<TABS.length;i++){int y=top+76+i*42;if(mx>=left+10&&mx<left+side-10&&my>=y&&my<y+32){tab=i;return true;}}
         if(tab==1){
@@ -97,11 +101,11 @@ public final class PlumPackScreen extends Screen {
             int y=top+80;if(mx>=cx&&mx<cx+cw&&my>=y&&my<y+45){PlumPackFeatures.purpleSky=!PlumPackFeatures.purpleSky;return true;}
             if(my>=top+195&&my<=top+235){setRatio(mx);draggingRatio=true;return true;}
         }
-        return super.mouseClicked(mx,my,button);
+        return super.mouseClicked(click,doubleClick);
     }
     private void setRatio(double mx){double p=Math.max(0,Math.min(1,(mx-cx)/(double)cw));PlumPackFeatures.aspectRatio=Math.round((1.12+p*0.75)*100.0)/100.0;}
-    @Override public boolean mouseDragged(double mx,double my,int button,double dx,double dy){if(draggingRatio){setRatio(mx);return true;}return super.mouseDragged(mx,my,button,dx,dy);}
-    @Override public boolean mouseReleased(double mx,double my,int button){draggingRatio=false;return super.mouseReleased(mx,my,button);}
-    @Override public boolean keyPressed(int key,int scan,int modifiers){if(key>=49&&key<=52){tab=key-49;return true;}return super.keyPressed(key,scan,modifiers);}
+    @Override public boolean mouseDragged(Click click,double dx,double dy){if(draggingRatio){setRatio(click.x());return true;}return super.mouseDragged(click,dx,dy);}
+    @Override public boolean mouseReleased(Click click){draggingRatio=false;return super.mouseReleased(click);}
+    @Override public boolean keyPressed(KeyInput input){int key=input.key();if(key>=49&&key<=52){tab=key-49;return true;}return super.keyPressed(input);}
     @Override public boolean shouldPause(){return false;}
 }

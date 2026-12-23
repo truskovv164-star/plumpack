@@ -26,6 +26,14 @@ public final class PlumPackFeatures {
     public static boolean fpsHud = true;
     public static double aspectRatio = 1.78;
 
+    // First-person hand/item editor offsets in screen pixels and independent scales.
+    public static float mainHandX;
+    public static float mainHandY;
+    public static float mainHandScale = 1.0F;
+    public static float offHandX;
+    public static float offHandY;
+    public static float offHandScale = 1.0F;
+
     private static float targetAlpha;
     private static long lastFrame;
     private static PlayerEntity outlinedTarget;

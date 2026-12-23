@@ -44,6 +44,8 @@ public final class PlumPackConfig {
         PlumPackFeatures.xrayRange = Math.max(4, Math.min(48, readDecimalInt(p, "xrayRange", 24)));
         PlumPackFeatures.targetEspColor = readInt(p, "targetEspColor", 0xB36BFF);
         PlumPackFeatures.hitboxColor = readInt(p, "hitboxColor", 0x35D9FF);
+        PlumPackFeatures.hitboxOutlineColor = readInt(p, "hitboxOutlineColor", 0xB36BFF);
+        PlumPackFeatures.hitboxOutlineWidth = Math.max(0.5F, Math.min(4.0F, readFloat(p, "hitboxOutlineWidth", 1.5F)));
         PlumPackFeatures.hitboxFillAlpha = Math.max(0.0F, Math.min(1.0F, readFloat(p, "hitboxFillAlpha", 0.18F)));
         // The previous slider only stored a value and never affected rendering.
         // Migrate old configs once to the requested 4:3 stretched default.
@@ -89,6 +91,8 @@ public final class PlumPackConfig {
         p.setProperty("xrayRange", Integer.toString(PlumPackFeatures.xrayRange));
         p.setProperty("targetEspColor", Integer.toHexString(PlumPackFeatures.targetEspColor));
         p.setProperty("hitboxColor", Integer.toHexString(PlumPackFeatures.hitboxColor));
+        p.setProperty("hitboxOutlineColor", Integer.toHexString(PlumPackFeatures.hitboxOutlineColor));
+        p.setProperty("hitboxOutlineWidth", Float.toString(PlumPackFeatures.hitboxOutlineWidth));
         p.setProperty("hitboxFillAlpha", Float.toString(PlumPackFeatures.hitboxFillAlpha));
         p.setProperty("aspectRatio", Double.toString(PlumPackFeatures.aspectRatio));
         p.setProperty("aspectRatioVersion", "1");

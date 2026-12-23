@@ -31,6 +31,7 @@ public final class PlumPackClient implements ClientModInitializer {
             }
         });
 
+        PlumPackFeatures.initialize();
         LOGGER.info("PlumPack initialized. Press Right Shift to open the GUI.");
     }
 }

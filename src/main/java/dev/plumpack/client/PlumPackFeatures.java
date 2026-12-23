@@ -170,12 +170,12 @@ public final class PlumPackFeatures {
         MinecraftClient client = MinecraftClient.getInstance();
         int w = client.textRenderer.getWidth(value) + 16;
         var matrices = c.getMatrices();
-        matrices.push();
+        matrices.pushMatrix();
         matrices.translate(x, y);
         matrices.scale(scale, scale);
         c.fill(0, 0, w, 18, 0xB0101018);
         c.fill(0, 0, 2, 18, accent);
         c.drawText(client.textRenderer, Text.literal(value), 7, 5, 0xFFF4F0FA, true);
-        matrices.pop();
+        matrices.popMatrix();
     }
 }

@@ -16,6 +16,8 @@ public final class PlumPackFeatures {
     public static boolean optimizer;
     public static boolean fpsBoost;
     public static boolean targetEsp = true;
+    /** RGB color used by the target's vanilla outline pass. */
+    public static int targetEspColor = 0xB36BFF;
     public static boolean purpleSky;
     public static boolean coordinates = true;
     public static boolean fpsHud = true;

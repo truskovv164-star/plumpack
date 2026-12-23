@@ -64,7 +64,7 @@ public final class PlumPackScreen extends Screen {
         row(c,0,"Purple Sky","Фиолетовая тема неба",PlumPackFeatures.purpleSky);
         row(c,1,"Hitboxes","3D-объём сущностей: контур + заливка",PlumPackFeatures.hitboxes);
 
-        c.drawText(textRenderer,"ASPECT RATIO",cx,top+190,PURPLE,true);
+        c.drawText(textRenderer,"ASPECT RATIO",cx,top+190,animatedAccent(),true);
         c.drawText(textRenderer,String.format(java.util.Locale.ROOT,"%.2f",PlumPackFeatures.aspectRatio),cx+cw-38,top+190,WHITE,true);
         int sx=cx, sy=top+218, sw=cw;
         c.fill(sx,sy,sx+sw,sy+5,0xFF393342);
@@ -113,7 +113,7 @@ public final class PlumPackScreen extends Screen {
     }
     private void card(DrawContext c,int x,int y,int w,int h,String title,String desc){
         c.fill(x,y,x+w,y+h,CARD); c.fill(x,y,x+2,y+h,PURPLE);
-        c.drawText(textRenderer,title,x+13,y+13,PURPLE,false);
+        c.drawText(textRenderer,title,x+13,y+13,animatedAccent(),false);
         c.drawText(textRenderer,desc,x+13,y+34,WHITE,false);
     }
     @Override public boolean mouseClicked(Click click, boolean doubleClick){

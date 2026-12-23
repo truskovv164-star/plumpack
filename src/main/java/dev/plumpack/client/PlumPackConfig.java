@@ -123,7 +123,12 @@ public final class PlumPackConfig {
         return Math.max(0.35F, Math.min(2.5F, value));
     }
 
-    private static int readDecimalInt(Properties p, String key, int fallback) {\n        try { return Integer.parseInt(p.getProperty(key, Integer.toString(fallback))); }\n        catch (NumberFormatException ignored) { return fallback; }\n    }\n\n    private static int readInt(Properties p, String key, int fallback) {
+    private static int readDecimalInt(Properties p, String key, int fallback) {
+        try { return Integer.parseInt(p.getProperty(key, Integer.toString(fallback))); }
+        catch (NumberFormatException ignored) { return fallback; }
+    }
+
+    private static int readInt(Properties p, String key, int fallback) {
         try {
             return Integer.parseUnsignedInt(p.getProperty(key, Integer.toHexString(fallback)), 16);
         } catch (NumberFormatException ignored) {

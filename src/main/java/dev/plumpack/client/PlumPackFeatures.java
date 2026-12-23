@@ -92,7 +92,7 @@ public final class PlumPackFeatures {
         for (Entity entity : client.world.getEntities()) {
             if (entity == client.player || !entity.isAlive()
                     || entity.squaredDistanceTo(client.player) > 64.0 * 64.0) continue;
-            net.minecraft.world.debug.gizmo.GizmoDrawing.box(entity.getBoundingBox(), style);
+            net.minecraft.world.debug.gizmo.GizmoDrawing.box(entity.getBoundingBox(), style).ignoreOcclusion();
         }
     }
 
@@ -150,7 +150,7 @@ public final class PlumPackFeatures {
     private static void renderXray(net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext context) {
         MinecraftClient client = MinecraftClient.getInstance(); if (!xray || client.world == null || client.player == null) return;
         var style = net.minecraft.client.render.DrawStyle.filledAndStroked(0xCCB36BFF, 1.5F, 0x2635D9FF);
-        for (BlockPos pos : XRAY_MATCHES) net.minecraft.world.debug.gizmo.GizmoDrawing.box(new Box(pos), style);
+        for (BlockPos pos : XRAY_MATCHES) net.minecraft.world.debug.gizmo.GizmoDrawing.box(new Box(pos), style).ignoreOcclusion();
     }
     private static void updatePerformance(MinecraftClient client) {
         if (client.options == null) return;

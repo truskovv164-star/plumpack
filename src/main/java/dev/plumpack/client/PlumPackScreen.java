@@ -20,7 +20,7 @@ public final class PlumPackScreen extends Screen {
 
     public PlumPackScreen(){ super(Text.literal("PlumPack")); }
     private void layout(){
-        pw=Math.min(width-24,650); ph=Math.min(height-24,460);
+        pw=Math.min(width-24,650); ph=Math.min(height-24,560);
         left=(width-pw)/2; top=(height-ph)/2; side=145; cx=left+side+22; cw=pw-side-42;
     }
     @Override public void render(DrawContext c,int mx,int my,float delta){
@@ -131,13 +131,20 @@ public final class PlumPackScreen extends Screen {
         c.drawText(textRenderer,"HITBOXES  •  ЦВЕТ ЗАЛИВКИ",cx,top+325,WHITE,true);
         drawPalette(c,top+348,colors,names,PlumPackFeatures.hitboxColor);
 
-        c.drawText(textRenderer,"ПРОЗРАЧНОСТЬ ЗАЛИВКИ",cx,top+390,MUTED,false);
-        c.drawText(textRenderer,Math.round(PlumPackFeatures.hitboxFillAlpha*100)+"%",cx+cw-30,top+390,WHITE,true);
-        int ay=top+411;
+        c.drawText(textRenderer,"HITBOXES  •  ЦВЕТ КОНТУРА",cx,top+400,WHITE,true);
+        drawPalette(c,top+421,colors,names,PlumPackFeatures.hitboxOutlineColor);
+        c.drawText(textRenderer,"ПРОЗРАЧНОСТЬ ЗАЛИВКИ",cx,top+482,MUTED,false);
+        c.drawText(textRenderer,Math.round(PlumPackFeatures.hitboxFillAlpha*100)+"%",cx+cw-30,top+482,WHITE,true);
+        int ay=top+503;
         c.fill(cx,ay,cx+cw,ay+5,0xFF393342);
         int ak=cx+(int)(PlumPackFeatures.hitboxFillAlpha*cw);
         c.fill(cx,ay,ak,ay+5,animatedAccent());
         c.fill(ak-4,ay-5,ak+4,ay+10,WHITE);
+        c.drawText(textRenderer,"ТОЛЩИНА КОНТУРА  •  "+String.format(java.util.Locale.ROOT,"%.1f",PlumPackFeatures.hitboxOutlineWidth),cx,top+520,MUTED,false);
+        int wy=top+541;
+        c.fill(cx,wy,cx+cw,wy+5,0xFF393342);
+        int wk=cx+(int)((PlumPackFeatures.hitboxOutlineWidth-0.5F)/3.5F*cw);
+        c.fill(cx,wy,wk,wy+5,animatedAccent()); c.fill(wk-4,wy-5,wk+4,wy+10,WHITE);
     }
     private void drawPalette(DrawContext c,int y,int[] colors,String[] names,int selected){
         int step=Math.min(42,(cw-8)/6);
@@ -210,7 +217,7 @@ public final class PlumPackScreen extends Screen {
         return 0xFF000000|(r<<16)|(g<<8)|b;
     }
     private void setRatio(double mx){double p=Math.max(0,Math.min(1,(mx-cx)/(double)cw));PlumPackFeatures.aspectRatio=Math.round((1.12+p*0.75)*100.0)/100.0;}
-    private void setHitboxAlpha(double mx){PlumPackFeatures.hitboxFillAlpha=(float)Math.max(0,Math.min(1,(mx-cx)/(double)cw));}
+    private void setHitboxAlpha(double mx){PlumPackFeatures.hitboxFillAlpha=(float)Math.max(0,Math.min(1,(mx-cx)/(double)cw));}\n    private void setHitboxOutlineWidth(double mx){PlumPackFeatures.hitboxOutlineWidth=(float)(0.5+Math.max(0,Math.min(1,(mx-cx)/(double)cw))*3.5);}
     @Override public boolean mouseDragged(Click click,double dx,double dy){
         if(draggingRatio){setRatio(click.x());return true;}
         if(draggingHitboxAlpha){setHitboxAlpha(click.x());return true;}

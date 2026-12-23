@@ -4,264 +4,104 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 
-/**
- * PlumPack's client ClickGUI.
- *
- * The GUI is intentionally drawn with DrawContext rather than vanilla buttons:
- * this keeps the AMOLED design consistent while mouse and keyboard navigation
- * are handled explicitly below.
- */
 public final class PlumPackScreen extends Screen {
-    private static final int BACKGROUND = 0xFF050507;
-    private static final int WINDOW = 0xFF0B0B0F;
-    private static final int SIDEBAR = 0xFF09090C;
-    private static final int CARD = 0xFF111116;
-    private static final int CARD_HOVER = 0xFF191920;
-    private static final int BORDER = 0xFF282830;
-    private static final int TEXT = 0xFFF4F4F7;
-    private static final int MUTED = 0xFF858590;
-    private static final int GREEN = 0xFF65D6A0;
+    private static final int BG=0xFF07070B, PANEL=0xFF101017, CARD=0xFF171720;
+    private static final int WHITE=0xFFF4F0FA, MUTED=0xFF9993A5, PURPLE=0xFFB36BFF;
+    private static final String[] TABS={"Обзор","Модули","Визуал","Настройки"};
+    private int tab, left, top, pw, ph, side, cx, cw;
+    private boolean draggingRatio;
 
-    private static final String[] TABS = {"Обзор", "Модули", "Визуал", "Настройки"};
-    private static final String[] TAB_HINTS = {"⌂", "◇", "◈", "⚙"};
-
-    private int selectedTab;
-    private boolean cyanAccent;
-    private boolean compactCards;
-    private boolean hoverEffects = true;
-    private boolean showHints = true;
-    private int uiScale = 1;
-
-    private int left;
-    private int top;
-    private int panelWidth;
-    private int panelHeight;
-    private int sidebarWidth;
-    private int contentX;
-    private int contentWidth;
-
-    public PlumPackScreen() {
-        super(Text.literal("PlumPack ClickGUI"));
+    public PlumPackScreen(){ super(Text.literal("PlumPack")); }
+    private void layout(){
+        pw=Math.min(width-24,650); ph=Math.min(height-24,410);
+        left=(width-pw)/2; top=(height-ph)/2; side=145; cx=left+side+22; cw=pw-side-42;
     }
-
-    private int accent() {
-        return cyanAccent ? 0xFF63D8E8 : 0xFFB36BFF;
-    }
-
-    private void calculateLayout() {
-        float scale = uiScale == 0 ? 0.92f : uiScale == 2 ? 1.08f : 1.0f;
-        panelWidth = Math.min(width - 20, Math.round(570 * scale));
-        panelHeight = Math.min(height - 20, Math.round(360 * scale));
-        panelWidth = Math.max(300, panelWidth);
-        panelHeight = Math.max(220, panelHeight);
-        left = (width - panelWidth) / 2;
-        top = (height - panelHeight) / 2;
-        sidebarWidth = Math.min(148, Math.max(112, panelWidth / 4));
-        contentX = left + sidebarWidth + 18;
-        contentWidth = right() - contentX - 18;
-    }
-
-    private int right() {
-        return left + panelWidth;
-    }
-
-    private int bottom() {
-        return top + panelHeight;
-    }
-
-    @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        calculateLayout();
-
-        // Avoid the vanilla blur pass: it can conflict with other blur users.
-        context.fill(0, 0, width, height, BACKGROUND);
-        context.fill(left, top, right(), bottom(), WINDOW);
-        context.fill(left, top, right(), top + 1, BORDER);
-        context.fill(left, bottom() - 1, right(), bottom(), BORDER);
-        context.fill(left, top, left + 1, bottom(), BORDER);
-        context.fill(right() - 1, top, right(), bottom(), BORDER);
-        context.fill(left + 1, top + 1, left + sidebarWidth, bottom() - 1, SIDEBAR);
-        context.fill(left + sidebarWidth, top + 1, left + sidebarWidth + 1, bottom() - 1, BORDER);
-
-        int accent = accent();
-        context.fill(left + 17, top + 17, left + 20, top + 43, accent);
-        context.drawText(textRenderer, "PLUMPACK", left + 29, top + 19, TEXT, false);
-        context.drawText(textRenderer, "CLIENT  /  1.21.11", left + 29, top + 32, MUTED, false);
-
-        int navY = top + 65;
-        for (int i = 0; i < TABS.length; i++) {
-            int y = navY + i * 39;
-            boolean selected = selectedTab == i;
-            boolean hovered = inside(mouseX, mouseY, left + 10, y, sidebarWidth - 20, 32);
-            int fill = selected ? 0xFF20172A : (hoverEffects && hovered ? CARD_HOVER : SIDEBAR);
-            context.fill(left + 10, y, left + sidebarWidth - 10, y + 32, fill);
-            if (selected) {
-                context.fill(left + 10, y + 5, left + 12, y + 27, accent);
-            }
-            context.drawText(textRenderer, TAB_HINTS[i], left + 20, y + 10, selected ? accent : MUTED, false);
-            context.drawText(textRenderer, TABS[i], left + 40, y + 10, selected ? TEXT : MUTED, false);
+    @Override public void render(DrawContext c,int mx,int my,float delta){
+        layout();
+        c.fill(0,0,width,height,0x99000000);
+        c.fill(left,top,left+pw,top+ph,BG);
+        c.fill(left,top,left+side,top+ph,0xFF0B0B11);
+        c.fill(left+side,top,left+side+1,top+ph,0xFF292332);
+        c.fill(left+18,top+19,left+21,top+48,PURPLE);
+        c.drawText(textRenderer,"PLUMPACK",left+30,top+20,WHITE,true);
+        c.drawText(textRenderer,"FABRIC  •  1.21.11",left+30,top+34,MUTED,false);
+        for(int i=0;i<TABS.length;i++){
+            int y=top+76+i*42; boolean active=tab==i;
+            c.fill(left+10,y,left+side-10,y+32,active?0xFF261A31:0xFF0B0B11);
+            if(active)c.fill(left+10,y,left+12,y+32,PURPLE);
+            c.drawText(textRenderer,TABS[i],left+23,y+11,active?WHITE:MUTED,false);
         }
-
-        int footerY = bottom() - 31;
-        context.drawText(textRenderer, "PLUM BUILD  0.1.0", left + 17, footerY, MUTED, false);
-        context.drawText(textRenderer, "●", left + sidebarWidth - 24, footerY, GREEN, false);
-
-        renderPage(context, mouseX, mouseY, accent);
-        super.render(context, mouseX, mouseY, delta);
-    }
-
-    private void renderPage(DrawContext context, int mouseX, int mouseY, int accent) {
-        int x = contentX;
-        int y = top + 22;
-        context.drawText(textRenderer, TABS[selectedTab].toUpperCase(), x, y, TEXT, false);
-        context.drawText(textRenderer, "Настрой интерфейс PlumPack под себя", x, y + 16, MUTED, false);
-        context.fill(x, y + 35, x + contentWidth, y + 36, BORDER);
-
-        switch (selectedTab) {
-            case 0 -> renderOverview(context, x, y + 51, accent, mouseX, mouseY);
-            case 1 -> renderModules(context, x, y + 51, accent, mouseX, mouseY);
-            case 2 -> renderVisual(context, x, y + 51, accent, mouseX, mouseY);
-            case 3 -> renderSettings(context, x, y + 51, accent, mouseX, mouseY);
-            default -> { }
+        c.drawText(textRenderer,"PLUM CLIENT  •  RIGHT SHIFT",left+17,top+ph-22,MUTED,false);
+        c.drawText(textRenderer,TABS[tab].toUpperCase(),cx,top+24,WHITE,true);
+        c.drawText(textRenderer,"Настройки применяются сразу",cx,top+42,MUTED,false);
+        c.fill(cx,top+62,cx+cw,top+63,0xFF302A38);
+        switch(tab){
+            case 0 -> overview(c);
+            case 1 -> modules(c,mx,my);
+            case 2 -> visuals(c,mx,my);
+            case 3 -> settings(c);
         }
     }
-
-    private void renderOverview(DrawContext c, int x, int y, int accent, int mx, int my) {
-        int gap = 9;
-        int cardW = (contentWidth - gap) / 2;
-        int cardH = compactCards ? 57 : 68;
-        drawCard(c, x, y, cardW, cardH, "ВЕРСИЯ", "Minecraft 1.21.11", accent, mx, my);
-        drawCard(c, x + cardW + gap, y, cardW, cardH, "ТЕМА", cyanAccent ? "AMOLED Cyan" : "AMOLED Purple", accent, mx, my);
-        int y2 = y + cardH + 10;
-        drawCard(c, x, y2, cardW, cardH, "РАЗДЕЛЫ", "4 страницы GUI", accent, mx, my);
-        drawCard(c, x + cardW + gap, y2, cardW, cardH, "СОСТОЯНИЕ", "Интерфейс активен", accent, mx, my);
-        int infoY = y2 + cardH + 17;
-        c.drawText(textRenderer, "БЫСТРЫЙ СТАРТ", x, infoY, accent, false);
-        c.drawText(textRenderer, "Выбери раздел слева — вкладки переключаются", x, infoY + 17, TEXT, false);
-        c.drawText(textRenderer, "мышью или клавишами 1–4.", x, infoY + 30, MUTED, false);
-        if (showHints) {
-            c.drawText(textRenderer, "Right Shift — открыть GUI   •   Esc — закрыть", x, infoY + 51, MUTED, false);
+    private void overview(DrawContext c){
+        card(c,cx,top+82,cw,65,"PLUMPACK","Лёгкий клиент Fabric с AMOLED-интерфейсом");
+        card(c,cx,top+158,cw,65,"АКТИВНЫЕ ФУНКЦИИ",
+            (PlumPackFeatures.targetEsp?"Target HUD  •  ":"")+(PlumPackFeatures.coordinates?"Coordinates  •  ":"")+(PlumPackFeatures.fpsHud?"FPS":""));
+        c.drawText(textRenderer,"Выбери «Модули», чтобы настроить производительность и HUD.",cx,top+250,MUTED,false);
+    }
+    private void modules(DrawContext c,int mx,int my){
+        row(c,0,"Optimizer","Снижает визуальную нагрузку",PlumPackFeatures.optimizer);
+        row(c,1,"FPS Boost","Отдельный быстрый режим частиц",PlumPackFeatures.fpsBoost);
+        row(c,2,"Target ESP","Анимированная карточка цели под прицелом",PlumPackFeatures.targetEsp);
+        row(c,3,"Coordinates HUD","Координаты в левом верхнем углу",PlumPackFeatures.coordinates);
+        row(c,4,"FPS Counter","Счётчик FPS",PlumPackFeatures.fpsHud);
+        c.drawText(textRenderer,"Optimizer и FPS Boost можно включать независимо.",cx,top+355,MUTED,false);
+    }
+    private void visuals(DrawContext c,int mx,int my){
+        row(c,0,"Purple Sky","Фиолетовая тема неба (переключатель)",PlumPackFeatures.purpleSky);
+        c.drawText(textRenderer,"ASPECT RATIO",cx,top+176,PURPLE,true);
+        c.drawText(textRenderer,String.format(java.util.Locale.ROOT,"%.2f",PlumPackFeatures.aspectRatio),cx+cw-38,top+176,WHITE,true);
+        int sx=cx, sy=top+207, sw=cw;
+        c.fill(sx,sy,sx+sw,sy+5,0xFF393342);
+        int knob=sx+(int)((PlumPackFeatures.aspectRatio-1.12)/(1.87-1.12)*sw);
+        c.fill(sx,sy,sx+sw,sy+5,PURPLE); c.fill(knob-4,sy-5,knob+4,sy+10,WHITE);
+        c.drawText(textRenderer,"1.12  —  Узко",sx,sy+20,MUTED,false);
+        c.drawText(textRenderer,"Широко  —  1.87",sx+sw-textRenderer.getWidth("Широко  —  1.87"),sy+20,MUTED,false);
+        c.drawText(textRenderer,"Ползунок сохраняет выбранное значение ratio.",cx,sy+48,MUTED,false);
+    }
+    private void settings(DrawContext c){
+        card(c,cx,top+82,cw,66,"УПРАВЛЕНИЕ","Right Shift — открыть меню    •    Esc — закрыть");
+        card(c,cx,top+160,cw,66,"ПРОФИЛЬ","PlumPack AMOLED / Purple");
+    }
+    private void row(DrawContext c,int index,String name,String desc,boolean enabled){
+        int y=top+80+index*54;
+        c.fill(cx,y,cx+cw,y+45,0xFF14141C);
+        c.drawText(textRenderer,name,cx+12,y+8,WHITE,false);
+        c.drawText(textRenderer,desc,cx+12,y+24,MUTED,false);
+        int tx=cx+cw-42;
+        c.fill(tx,y+13,tx+29,y+29,enabled?0xFF7040A0:0xFF393640);
+        c.fill(enabled?tx+15:tx+2,y+15,enabled?tx+27:tx+14,y+27,WHITE);
+    }
+    private void card(DrawContext c,int x,int y,int w,int h,String title,String desc){
+        c.fill(x,y,x+w,y+h,CARD); c.fill(x,y,x+2,y+h,PURPLE);
+        c.drawText(textRenderer,title,x+13,y+13,PURPLE,false);
+        c.drawText(textRenderer,desc,x+13,y+34,WHITE,false);
+    }
+    @Override public boolean mouseClicked(double mx,double my,int button){
+        if(button!=0)return super.mouseClicked(mx,my,button);
+        layout();
+        for(int i=0;i<TABS.length;i++){int y=top+76+i*42;if(mx>=left+10&&mx<left+side-10&&my>=y&&my<y+32){tab=i;return true;}}
+        if(tab==1){
+            for(int i=0;i<5;i++){int y=top+80+i*54;if(mx>=cx&&mx<cx+cw&&my>=y&&my<y+45){
+                switch(i){case 0->PlumPackFeatures.optimizer=!PlumPackFeatures.optimizer;case 1->PlumPackFeatures.fpsBoost=!PlumPackFeatures.fpsBoost;case 2->PlumPackFeatures.targetEsp=!PlumPackFeatures.targetEsp;case 3->PlumPackFeatures.coordinates=!PlumPackFeatures.coordinates;case 4->PlumPackFeatures.fpsHud=!PlumPackFeatures.fpsHud;}return true;}}
+        } else if(tab==2){
+            int y=top+80;if(mx>=cx&&mx<cx+cw&&my>=y&&my<y+45){PlumPackFeatures.purpleSky=!PlumPackFeatures.purpleSky;return true;}
+            if(my>=top+195&&my<=top+235){setRatio(mx);draggingRatio=true;return true;}
         }
+        return super.mouseClicked(mx,my,button);
     }
-
-    private void renderModules(DrawContext c, int x, int y, int accent, int mx, int my) {
-        c.drawText(textRenderer, "ФУНКЦИИ КЛИЕНТА", x, y, accent, false);
-        c.drawText(textRenderer, "Панель модулей готова к подключению логики.", x, y + 16, MUTED, false);
-        int gap = 9;
-        int cardW = (contentWidth - gap) / 2;
-        int cardH = compactCards ? 54 : 63;
-        String[][] modules = {
-                {"Оптимизация рендера", "В разработке"},
-                {"Контроль частиц", "В разработке"},
-                {"HUD и индикаторы", "В разработке"},
-                {"Косметика интерфейса", "Доступно"}
-        };
-        for (int i = 0; i < modules.length; i++) {
-            int col = i % 2;
-            int row = i / 2;
-            int cx = x + col * (cardW + gap);
-            int cy = y + 42 + row * (cardH + 9);
-            boolean hovered = inside(mx, my, cx, cy, cardW, cardH);
-            c.fill(cx, cy, cx + cardW, cy + cardH, hoverEffects && hovered ? CARD_HOVER : CARD);
-            c.fill(cx, cy, cx + 2, cy + cardH, i == 3 ? accent : BORDER);
-            c.drawText(textRenderer, modules[i][0], cx + 11, cy + 12, TEXT, false);
-            c.drawText(textRenderer, modules[i][1], cx + 11, cy + 32, i == 3 ? GREEN : MUTED, false);
-        }
-        c.drawText(textRenderer, "Важно: пока эти карточки не включают игровые эффекты.", x, y + 42 + 2 * (cardH + 9) + 8, MUTED, false);
-    }
-
-    private void renderVisual(DrawContext c, int x, int y, int accent, int mx, int my) {
-        c.drawText(textRenderer, "ВНЕШНИЙ ВИД", x, y, accent, false);
-        drawSetting(c, x, y + 27, "Цвет акцента", cyanAccent ? "CYAN" : "PURPLE", true, mx, my, accent);
-        drawSetting(c, x, y + 72, "Компактные карточки", compactCards ? "ВКЛ" : "ВЫКЛ", compactCards, mx, my, accent);
-        drawSetting(c, x, y + 117, "Эффект наведения", hoverEffects ? "ВКЛ" : "ВЫКЛ", hoverEffects, mx, my, accent);
-        c.drawText(textRenderer, "Изменения применяются сразу.", x, y + 169, MUTED, false);
-    }
-
-    private void renderSettings(DrawContext c, int x, int y, int accent, int mx, int my) {
-        c.drawText(textRenderer, "ПОВЕДЕНИЕ GUI", x, y, accent, false);
-        drawSetting(c, x, y + 27, "Подсказки интерфейса", showHints ? "ВКЛ" : "ВЫКЛ", showHints, mx, my, accent);
-        String scaleName = uiScale == 0 ? "90%" : uiScale == 2 ? "110%" : "100%";
-        drawSetting(c, x, y + 72, "Размер окна", scaleName, false, mx, my, accent);
-        if (showHints) {
-            c.drawText(textRenderer, "Нажми на строку, чтобы изменить параметр.", x, y + 132, MUTED, false);
-            c.drawText(textRenderer, "Клавиши 1–4 быстро переключают страницы.", x, y + 148, MUTED, false);
-        }
-    }
-
-    private void drawCard(DrawContext c, int x, int y, int w, int h, String title, String value, int accent, int mx, int my) {
-        boolean hovered = inside(mx, my, x, y, w, h);
-        c.fill(x, y, x + w, y + h, hoverEffects && hovered ? CARD_HOVER : CARD);
-        c.fill(x, y, x + 2, y + h, accent);
-        c.drawText(textRenderer, title, x + 11, y + 11, MUTED, false);
-        c.drawText(textRenderer, value, x + 11, y + 32, TEXT, false);
-    }
-
-    private void drawSetting(DrawContext c, int x, int y, String label, String value, boolean enabled, int mx, int my, int accent) {
-        int h = 36;
-        boolean hovered = inside(mx, my, x, y, contentWidth, h);
-        c.fill(x, y, x + contentWidth, y + h, hoverEffects && hovered ? CARD_HOVER : CARD);
-        c.drawText(textRenderer, label, x + 11, y + 12, TEXT, false);
-        c.drawText(textRenderer, value, x + contentWidth - textRenderer.getWidth(value) - 13, y + 12, enabled ? accent : MUTED, false);
-    }
-
-    private boolean inside(double mx, double my, int x, int y, int w, int h) {
-        return mx >= x && mx < x + w && my >= y && my < y + h;
-    }
-
-    @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
-        calculateLayout();
-
-        int navY = top + 65;
-        for (int i = 0; i < TABS.length; i++) {
-            int y = navY + i * 39;
-            if (inside(mouseX, mouseY, left + 10, y, sidebarWidth - 20, 32)) {
-                selectedTab = i;
-                return true;
-            }
-        }
-
-        int x = contentX;
-        int y = top + 22 + 51;
-        if (selectedTab == 2) {
-            if (inside(mouseX, mouseY, x, y + 27, contentWidth, 36)) {
-                cyanAccent = !cyanAccent;
-                return true;
-            }
-            if (inside(mouseX, mouseY, x, y + 72, contentWidth, 36)) {
-                compactCards = !compactCards;
-                return true;
-            }
-            if (inside(mouseX, mouseY, x, y + 117, contentWidth, 36)) {
-                hoverEffects = !hoverEffects;
-                return true;
-            }
-        } else if (selectedTab == 3) {
-            if (inside(mouseX, mouseY, x, y + 27, contentWidth, 36)) {
-                showHints = !showHints;
-                return true;
-            }
-            if (inside(mouseX, mouseY, x, y + 72, contentWidth, 36)) {
-                uiScale = (uiScale + 1) % 3;
-                return true;
-            }
-        }
-        return super.mouseClicked(mouseX, mouseY, button);
-    }
-
-    @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode >= 49 && keyCode <= 52) {
-            selectedTab = keyCode - 49;
-            return true;
-        }
-        return super.keyPressed(keyCode, scanCode, modifiers);
-    }
-
-    @Override
-    public boolean shouldPause() {
-        return false;
-    }
+    private void setRatio(double mx){double p=Math.max(0,Math.min(1,(mx-cx)/(double)cw));PlumPackFeatures.aspectRatio=Math.round((1.12+p*0.75)*100.0)/100.0;}
+    @Override public boolean mouseDragged(double mx,double my,int button,double dx,double dy){if(draggingRatio){setRatio(mx);return true;}return super.mouseDragged(mx,my,button,dx,dy);}
+    @Override public boolean mouseReleased(double mx,double my,int button){draggingRatio=false;return super.mouseReleased(mx,my,button);}
+    @Override public boolean keyPressed(int key,int scan,int modifiers){if(key>=49&&key<=52){tab=key-49;return true;}return super.keyPressed(key,scan,modifiers);}
+    @Override public boolean shouldPause(){return false;}
 }

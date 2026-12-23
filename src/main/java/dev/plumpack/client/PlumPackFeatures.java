@@ -18,6 +18,9 @@ public final class PlumPackFeatures {
     public static boolean targetEsp = true;
     /** RGB color used by the target's vanilla outline pass. */
     public static int targetEspColor = 0xB36BFF;
+    public static boolean hitboxes;
+    public static int hitboxColor = 0x35D9FF;
+    public static float hitboxFillAlpha = 0.18F;
     public static boolean purpleSky;
     public static boolean coordinates = true;
     public static boolean fpsHud = true;
@@ -36,10 +39,43 @@ public final class PlumPackFeatures {
 
     public static void initialize() {
         HudRenderCallback.EVENT.register((context, tickCounter) -> renderHud(context));
+        net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(PlumPackFeatures::renderHitboxes);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             updatePerformance(client);
             updateTargetOutline(client);
         });
+    }
+
+
+    private static void renderHitboxes(net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext context) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (!hitboxes || client.world == null || client.player == null) return;
+
+        net.minecraft.util.math.Vec3d camera = client.gameRenderer.getCamera().getPos();
+        net.minecraft.client.util.math.MatrixStack matrices = context.matrices();
+        net.minecraft.client.render.VertexConsumerProvider consumers = context.consumers();
+        int rgb = hitboxColor & 0xFFFFFF;
+        float red = ((rgb >> 16) & 255) / 255.0F;
+        float green = ((rgb >> 8) & 255) / 255.0F;
+        float blue = (rgb & 255) / 255.0F;
+
+        matrices.push();
+        matrices.translate(-camera.x, -camera.y, -camera.z);
+        for (Entity entity : client.world.getEntities()) {
+            if (entity == client.player || !entity.isAlive()
+                    || entity.squaredDistanceTo(camera) > 64.0 * 64.0) continue;
+            net.minecraft.util.math.Box box = entity.getBoundingBox();
+            if (hitboxFillAlpha > 0.0F) {
+                net.minecraft.client.render.WorldRenderer.renderFilledBox(
+                        matrices, consumers.getBuffer(net.minecraft.client.render.RenderLayer.getDebugFilledBox()),
+                        box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ,
+                        red, green, blue, Math.max(0.0F, Math.min(1.0F, hitboxFillAlpha)));
+            }
+            net.minecraft.client.render.WorldRenderer.drawBox(
+                    matrices, consumers.getBuffer(net.minecraft.client.render.RenderLayer.getLines()),
+                    box, red, green, blue, 0.95F);
+        }
+        matrices.pop();
     }
 
     private static void updatePerformance(MinecraftClient client) {

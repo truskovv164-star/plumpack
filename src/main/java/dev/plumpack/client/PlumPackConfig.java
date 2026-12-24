@@ -42,6 +42,7 @@ public final class PlumPackConfig {
         PlumPackFeatures.triggerBot = Boolean.parseBoolean(p.getProperty("triggerBot", "false"));
         PlumPackFeatures.triggerBotDelayMs = Math.max(0, Math.min(1000, readDecimalInt(p, "triggerBotDelayMs", 120)));
         PlumPackFeatures.triggerBotCritOnly = Boolean.parseBoolean(p.getProperty("triggerBotCritOnly", "true"));
+        PlumPackFeatures.triggerBotWhileSprinting = Boolean.parseBoolean(p.getProperty("triggerBotWhileSprinting", "true"));
         PlumPackFeatures.triggerBotRange = Math.max(1.0, Math.min(6.0, readDouble(p, "triggerBotRange", 4.0)));
         PlumPackFeatures.xray = Boolean.parseBoolean(p.getProperty("xray", "false"));
         PlumPackFeatures.xrayDiamond = Boolean.parseBoolean(p.getProperty("xrayDiamond", "true"));
@@ -93,6 +94,7 @@ public final class PlumPackConfig {
         p.setProperty("triggerBot", Boolean.toString(PlumPackFeatures.triggerBot));
         p.setProperty("triggerBotDelayMs", Integer.toString(PlumPackFeatures.triggerBotDelayMs));
         p.setProperty("triggerBotCritOnly", Boolean.toString(PlumPackFeatures.triggerBotCritOnly));
+        p.setProperty("triggerBotWhileSprinting", Boolean.toString(PlumPackFeatures.triggerBotWhileSprinting));
         p.setProperty("triggerBotRange", Double.toString(PlumPackFeatures.triggerBotRange));
         p.setProperty("xray", Boolean.toString(PlumPackFeatures.xray));
         p.setProperty("xrayDiamond", Boolean.toString(PlumPackFeatures.xrayDiamond));

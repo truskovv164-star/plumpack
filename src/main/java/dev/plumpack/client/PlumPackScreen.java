@@ -26,8 +26,8 @@ public final class PlumPackScreen extends Screen {
     public PlumPackScreen(){super(Text.literal("PlumPack"));}
     private void layout(){
         pw=Math.min(width-28,1180); ph=Math.min(height-28,700);
-        left=(width-pw)/2; top=(height-ph)/2; side=Math.max(150,Math.min(184,pw/5));
-        contentX=left+side+20; contentW=pw-side-40;
+        left=(width-pw)/2; top=(height-ph)/2; side=0;
+        contentX=left+22; contentW=pw-44;
     }
     @Override public void render(DrawContext c,int mx,int my,float delta){
         layout();
@@ -37,24 +37,22 @@ public final class PlumPackScreen extends Screen {
         c.fill(0,0,width,height,(int)(0xA8*progress)<<24);
         var m=c.getMatrices();m.pushMatrix();m.translate(width/2f,height/2f);m.scale(.97f+.03f*progress,.97f+.03f*progress);m.translate(-width/2f,-height/2f);
         c.fill(left,top,left+pw,top+ph,BG);c.fill(left,top,left+pw,top+3,accent());
-        c.fill(left,top,left+side,top+ph,0xF00B0915);c.fill(left+side,top,left+side+1,top+ph,0xFF342344);
-        c.drawText(textRenderer,"✦",left+18,top+18,PURPLE,true);
-        c.drawText(textRenderer,"PLUMPACK",left+38,top+16,WHITE,true);
-        c.drawText(textRenderer,"CLIENT  •  1.21.11",left+38,top+32,MUTED,false);
-        for(int i=0;i<TABS.length;i++){
-            int y=top+66+i*39;boolean active=i==tab;
-            if(active){c.fill(left+10,y,left+side-10,y+30,0xFF29183C);c.fill(left+10,y,left+13,y+30,PURPLE);}
-            c.drawText(textRenderer,TABS[i],left+23,y+10,active?WHITE:MUTED,false);
-        }
-        c.fill(left+14,top+ph-62,left+side-14,top+ph-14,0xFF171126);
-        c.drawText(textRenderer,"Разработчик",left+24,top+ph-52,WHITE,false);
-        c.drawText(textRenderer,"@plumstingray",left+24,top+ph-34,MUTED,false);
-        c.drawText(textRenderer,titleForTab(),contentX,top+18,WHITE,true);
-        c.drawText(textRenderer,subtitleForTab(),contentX,top+36,MUTED,false);
+        c.drawText(textRenderer,"✦",left+20,top+18,PURPLE,true);
+        c.drawText(textRenderer,"PLUMPACK",left+40,top+16,WHITE,true);
+        c.drawText(textRenderer,"CLIENT  •  1.21.11",left+40,top+32,MUTED,false);
         String hint="RIGHT SHIFT  •  ESC";
         c.drawText(textRenderer,hint,left+pw-20-textRenderer.getWidth(hint),top+25,PURPLE,false);
-        // Keep navigation and title fixed; clip and scroll only the content panel.
-        int viewportTop=top+58, viewportBottom=top+ph-40;
+        int navY=top+56,navX=left+20,navGap=6,navW=(pw-40-navGap*(TABS.length-1))/TABS.length;
+        for(int i=0;i<TABS.length;i++){
+            int nx=navX+i*(navW+navGap);boolean active=i==tab;
+            roundedFill(c,nx,navY,navW,30,active?0xFF342047:0xFF171321,8);
+            if(active)c.fill(nx+10,navY+27,nx+navW-10,navY+29,PURPLE);
+            c.drawCenteredTextWithShadow(textRenderer,Text.literal(TABS[i]),nx+navW/2,navY+10,active?WHITE:MUTED);
+        }
+        c.drawText(textRenderer,titleForTab(),contentX,top+98,WHITE,true);
+        c.drawText(textRenderer,subtitleForTab(),contentX,top+116,MUTED,false);
+        // Keep category navigation fixed; only the two-column module area scrolls.
+        int viewportTop=top+140, viewportBottom=top+ph-40;
         int viewportHeight=Math.max(1,viewportBottom-viewportTop);
         int maxScroll=Math.max(0,contentHeightForTab()-Math.max(0,viewportHeight-10));
         scrollOffset=Math.max(0,Math.min(tabScroll[tab],maxScroll));
@@ -81,7 +79,7 @@ public final class PlumPackScreen extends Screen {
             case 0 -> 260;
             case 1 -> 250;
             case 2 -> 150;
-            case 3 -> 548;
+            case 3 -> 612;
             case 4 -> 210;
             case 5 -> 270;
             default -> 280;
@@ -159,20 +157,27 @@ public final class PlumPackScreen extends Screen {
         value(c,x+12,y+232,"Array List и позиции HUD настраиваются отдельно.");
     }
     private void renderConfigs(DrawContext c){int w=(contentW-18)/2,y=top+68;int x=contentX;c.fill(x,y,x+w,y+260,CARD);c.drawText(textRenderer,"СОХРАНЁННЫЕ CFG",x+14,y+14,PURPLE,true);List<String> configs=PlumPackConfig.listConfigs();if(configs.isEmpty())value(c,x+14,y+48,"Конфиги пока не созданы");else for(int i=0;i<Math.min(7,configs.size());i++){int yy=y+44+i*27;boolean active=i==Math.min(selectedConfig,configs.size()-1);c.fill(x+10,yy-4,x+w-10,yy+18,active?0xFF2A1B3B:0xFF171222);c.drawText(textRenderer,configs.get(i),x+18,yy+2,WHITE,false);if(configs.get(i).equals(PlumPackConfig.activeConfigName()))c.drawText(textRenderer,"●",x+w-25,yy+2,PURPLE,false);}int bx=x+w+18;card(c,bx,y,w,260,"CONFIG MANAGER","Папка .minecraft/Plum Pack","Сохранить, загрузить или удалить выбранный конфиг.");button(c,bx+12,y+144,w-24,28,"СОХРАНИТЬ default.cfg");button(c,bx+12,y+180,w-24,28,"ЗАГРУЗИТЬ ВЫБРАННЫЙ");button(c,bx+12,y+216,w-24,28,"УДАЛИТЬ ВЫБРАННЫЙ");}
-    private void card(DrawContext c,int x,int y,int w,int h,String head,String line,String desc){c.fill(x,y,x+w,y+h,CARD);c.fill(x,y,x+2,y+h,PURPLE);c.drawText(textRenderer,head,x+14,y+14,PURPLE,true);c.drawText(textRenderer,line,x+14,y+43,WHITE,false);c.drawText(textRenderer,desc,x+14,y+64,MUTED,false);}
-    private void module(DrawContext c,int x,int y,int w,String name,String desc,boolean enabled){c.fill(x,y,x+w,y+48,CARD);c.drawText(textRenderer,name,x+14,y+8,WHITE,true);c.drawText(textRenderer,desc,x+14,y+27,MUTED,false);toggle(c,x+w-44,y+15,enabled);}
-    private void option(DrawContext c,int x,int y,int w,String name,boolean enabled){c.fill(x,y,x+w,y+28,0xFF171222);c.drawText(textRenderer,name,x+10,y+9,MUTED,false);toggle(c,x+w-38,y+7,enabled);}
-    private void toggle(DrawContext c,int x,int y,boolean on){c.fill(x,y,x+28,y+14,on?0xFF8140C8:0xFF494052);c.fill(on?x+15:x+2,y+2,on?x+26:x+13,y+12,WHITE);}
+    private void roundedFill(DrawContext c,int x,int y,int w,int h,int color,int radius){
+        int r=Math.max(1,Math.min(radius,Math.min(w/2,h/2)));
+        for(int row=0;row<r;row++){int inset=r-row-1;c.fill(x+inset,y+row,x+w-inset,y+row+1,color);}
+        c.fill(x,y+r,x+w,y+h-r,color);
+        for(int row=0;row<r;row++){int inset=row;c.fill(x+inset,y+h-r+row,x+w-inset,y+h-r+row+1,color);}
+    }
+    private void card(DrawContext c,int x,int y,int w,int h,String head,String line,String desc){roundedFill(c,x,y,w,h,0xFF3A2C4A,10);roundedFill(c,x+1,y+1,w-2,h-2,CARD,9);c.drawText(textRenderer,head,x+14,y+14,PURPLE,true);c.drawText(textRenderer,line,x+14,y+43,WHITE,false);c.drawText(textRenderer,desc,x+14,y+64,MUTED,false);}
+    private void module(DrawContext c,int x,int y,int w,String name,String desc,boolean enabled){roundedFill(c,x,y,w,48,0xFF3B3048,9);roundedFill(c,x+1,y+1,w-2,46,CARD,8);c.drawText(textRenderer,name,x+14,y+8,WHITE,true);c.drawText(textRenderer,desc,x+14,y+27,MUTED,false);toggle(c,x+w-48,y+16,enabled);}
+    private void option(DrawContext c,int x,int y,int w,String name,boolean enabled){roundedFill(c,x,y,w,28,0xFF201A2B,8);c.drawText(textRenderer,name,x+10,y+9,MUTED,false);toggle(c,x+w-38,y+7,enabled);}
+    private void toggle(DrawContext c,int x,int y,boolean on){roundedFill(c,x,y,32,16,on?0xFF7543C7:0xFF494052,8);roundedFill(c,on?x+17:x+2,y+2,12,12,WHITE,6);}
     private void value(DrawContext c,int x,int y,String s){c.drawText(textRenderer,s,x,y,MUTED,false);}
     private void slider(DrawContext c,int x,int y,int w,double v,double min,double max){int k=x+(int)((v-min)/(max-min)*w);c.fill(x,y,x+w,y+4,0xFF443650);c.fill(x,y,k,y+4,PURPLE);c.fill(k-4,y-4,k+4,y+8,WHITE);}
-    private void button(DrawContext c,int x,int y,int w,int h,String s){c.fill(x,y,x+w,y+h,0xFF3A2057);c.fill(x+1,y+1,x+w-1,y+h-1,0xFF1D142B);c.drawCenteredTextWithShadow(textRenderer,Text.literal(s),x+w/2,y+10,WHITE);}
+    private void button(DrawContext c,int x,int y,int w,int h,String s){roundedFill(c,x,y,w,h,0xFF7543C7,8);roundedFill(c,x+1,y+1,w-2,h-2,0xFF1D142B,7);c.drawCenteredTextWithShadow(textRenderer,Text.literal(s),x+w/2,y+10,WHITE);}
     private int accent(){return 0xFF8F43DB+(int)(18*Math.sin(System.nanoTime()/500_000_000.0));}
     private int noticeColor(){return System.nanoTime()-noticeAt<3_000_000_000L?0xFFD8B8FF:MUTED;}
     private void notify(String s){notice=s;noticeAt=System.nanoTime();}
     @Override public boolean mouseClicked(Click click,boolean doubleClick){
         layout();double mx=click.x(),my=click.y();int b=click.button();if(b!=0&&b!=1)return super.mouseClicked(click,doubleClick);
-        for(int i=0;i<TABS.length;i++){int y=top+66+i*39;if(hit(mx,my,left+10,y,side-20,30)&&b==0){tab=i;return true;}}
-        int viewportTop=top+58,viewportBottom=top+ph-40;
+        int navY=top+56,navX=left+20,navGap=6,navW=(pw-40-navGap*(TABS.length-1))/TABS.length;
+        for(int i=0;i<TABS.length;i++){int nx=navX+i*(navW+navGap);if(hit(mx,my,nx,navY,navW,30)&&b==0){tab=i;return true;}}
+        int viewportTop=top+140,viewportBottom=top+ph-40;
         if(my<viewportTop||my>=viewportBottom)return super.mouseClicked(click,doubleClick);
         my+=scrollOffset;
         int w=(contentW-18)/2,y=top+68,x=contentX;

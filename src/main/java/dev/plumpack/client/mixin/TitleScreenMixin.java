@@ -20,121 +20,63 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(TitleScreen.class)
 public abstract class TitleScreenMixin extends Screen {
-    private static final Identifier PLUMPACK_BACKGROUND =
-            Identifier.of("plumpack", "textures/gui/neptune_background.png");
+    private static final Identifier BACKGROUND=Identifier.of("plumpack","textures/gui/neptune_background.png");
+    protected TitleScreenMixin(Text title){super(title);}
 
-    protected TitleScreenMixin(Text title) { super(title); }
-
-    @Inject(method = "renderBackground", at = @At("HEAD"), cancellable = true)
-    private void plumpack$drawBackground(DrawContext context, int mouseX, int mouseY,
-                                         float delta, CallbackInfo ci) {
-        context.drawTexture(RenderPipelines.GUI_TEXTURED, PLUMPACK_BACKGROUND,
-                0, 0, 0.0F, 0.0F, this.width, this.height, 1672, 941);
-        context.fill(0, 0, this.width, this.height, 0x52050012);
+    @Inject(method="renderBackground",at=@At("HEAD"),cancellable=true)
+    private void plumpack$background(DrawContext c,int mouseX,int mouseY,float delta,CallbackInfo ci){
+        c.drawTexture(RenderPipelines.GUI_TEXTURED,BACKGROUND,0,0,0,0,width,height,1672,941);
+        c.fill(0,0,width,height,0x7804000D);
         ci.cancel();
     }
-
-    @Inject(method = "init", at = @At("TAIL"))
-    private void plumpack$buildMenu(CallbackInfo ci) {
-        // Replace every vanilla title-screen widget: no hidden duplicate buttons.
-        this.clearChildren();
-        MinecraftClient client = MinecraftClient.getInstance();
-        int wide = menuPanelWidth() - 48;
-        int half = (wide - 10) / 2;
-        int x = menuPanelX() + 24;
-        int y = menuY();
-
-        this.addDrawableChild(ButtonWidget.builder(Text.empty(),
-                button -> client.setScreen(new SelectWorldScreen((Screen) (Object) this)))
-                .dimensions(x, y, wide, 38).build());
-        this.addDrawableChild(ButtonWidget.builder(Text.empty(),
-                button -> client.setScreen(new MultiplayerScreen((Screen) (Object) this)))
-                .dimensions(x, y + 46, wide, 38).build());
-        this.addDrawableChild(ButtonWidget.builder(Text.empty(),
-                button -> client.setScreen(new OptionsScreen((Screen) (Object) this, client.options)))
-                .dimensions(x, y + 94, half, 36).build());
-        this.addDrawableChild(ButtonWidget.builder(Text.empty(),
-                button -> client.scheduleStop())
-                .dimensions(x + half + 10, y + 94, half, 36).build());
-        this.addDrawableChild(ButtonWidget.builder(Text.empty(),
-                button -> Util.getOperatingSystem().open("https://t.me/plumstingray"))
-                .dimensions(this.width - 166, 18, 148, 30).build());
+    private int panelW(){return Math.min(820,width-32);}
+    private int panelH(){return Math.min(470,height-32);}
+    private int panelX(){return (width-panelW())/2;}
+    private int panelY(){return (height-panelH())/2;}
+    private int buttonsX(){return panelX()+panelW()-300;}
+    private int buttonsY(){return panelY()+panelH()/2-72;}
+    @Inject(method="init",at=@At("TAIL"))
+    private void plumpack$init(CallbackInfo ci){
+        clearChildren();MinecraftClient mc=MinecraftClient.getInstance();
+        int x=buttonsX(),y=buttonsY(),w=260;
+        addDrawableChild(ButtonWidget.builder(Text.empty(),b->mc.setScreen(new SelectWorldScreen((Screen)(Object)this))).dimensions(x,y,w,42).build());
+        addDrawableChild(ButtonWidget.builder(Text.empty(),b->mc.setScreen(new MultiplayerScreen((Screen)(Object)this))).dimensions(x,y+54,w,42).build());
+        addDrawableChild(ButtonWidget.builder(Text.empty(),b->mc.setScreen(new OptionsScreen((Screen)(Object)this,mc.options))).dimensions(x,y+108,125,38).build());
+        addDrawableChild(ButtonWidget.builder(Text.empty(),b->mc.scheduleStop()).dimensions(x+135,y+108,125,38).build());
+        addDrawableChild(ButtonWidget.builder(Text.empty(),b->Util.getOperatingSystem().open("https://t.me/plumstingray")).dimensions(width-150,16,132,28).build());
         PlumPackSounds.menuOpen();
     }
-
-    private int menuPanelWidth() {
-        return Math.max(280, Math.min(370, this.width - 32));
+    @Inject(method="render",at=@At("TAIL"))
+    private void plumpack$render(DrawContext c,int mx,int my,float delta,CallbackInfo ci){
+        int x=panelX(),y=panelY(),w=panelW(),h=panelH(),bx=buttonsX(),by=buttonsY();
+        c.fill(x-1,y-1,x+w+1,y+h+1,0x997D4A91);c.fill(x,y,x+w,y+h,0xD9080710);
+        c.fill(x,y,x+3,y+h,0xFF9B55E8);
+        // Left brand panel.
+        c.fill(x+24,y+24,x+74,y+74,0xFF21172D);
+        c.drawCenteredTextWithShadow(textRenderer,Text.literal("P"),x+49,y+43,0xFFD9B5FF);
+        c.drawTextWithShadow(textRenderer,"PLUM",x+94,y+30,0xFFFFFFFF);
+        c.drawTextWithShadow(textRenderer,"CLIENT",x+96,y+58,0xFFBDA9D2);
+        c.fill(x+24,y+104,x+310,y+105,0x554F3C5D);
+        c.drawTextWithShadow(textRenderer,"WELCOME TO",x+28,y+138,0xFFBDA9D2);
+        c.drawTextWithShadow(textRenderer,"PLUM CLIENT",x+28,y+164,0xFFFFFFFF);
+        c.drawTextWithShadow(textRenderer,"ТВОЙ МИР — ТВОИ ПРАВИЛА",x+28,y+204,0xFFD8A8FF);
+        c.drawTextWithShadow(textRenderer,"Fabric 1.21.11  •  Java 21",x+28,y+h-48,0xFFBDA9D2);
+        // Right-side action panel.
+        c.fill(bx-20,by-34,bx+280,by+166,0x66000000);
+        c.drawTextWithShadow(textRenderer,"ИГРА",bx,by-18,0xFFD8A8FF);
+        button(c,bx,by,260,42,"ОДИНОЧНАЯ ИГРА",mx,my,true);
+        button(c,bx,by+54,260,42,"СЕТЕВАЯ ИГРА",mx,my,false);
+        button(c,bx,by+108,125,38,"НАСТРОЙКИ",mx,my,false);
+        button(c,bx+135,by+108,125,38,"ВЫЙТИ",mx,my,false);
+        button(c,width-150,16,132,28,"✦ PLUM",mx,my,false);
+        c.drawTextWithShadow(textRenderer,"Minecraft 1.21.11",12,height-18,0xFFD0B6E8);
+        String brand="PLUM PACK";c.drawTextWithShadow(textRenderer,brand,width-textRenderer.getWidth(brand)-12,height-18,0xFFB36BFF);
     }
-
-    private int menuPanelX() {
-        return this.width < 760 ? (this.width - menuPanelWidth()) / 2 : Math.max(28, this.width / 12);
-    }
-
-    private int menuPanelY() {
-        return Math.max(18, (this.height - 430) / 2);
-    }
-
-    private int menuY() {
-        return menuPanelY() + 164;
-    }
-
-    @Inject(method = "render", at = @At("TAIL"))
-    private void plumpack$drawBranding(DrawContext context, int mouseX, int mouseY,
-                                       float delta, CallbackInfo ci) {
-        int px = menuPanelX();
-        int py = menuPanelY();
-        int pw = menuPanelWidth();
-        int ph = Math.min(430, this.height - 36);
-        int buttonX = px + 24;
-        int buttonY = menuY();
-        int buttonW = pw - 48;
-        int half = (buttonW - 10) / 2;
-
-        // Pulse-inspired dark panel, rebranded entirely for PlumPack.
-        context.fill(px - 1, py - 1, px + pw + 1, py + ph + 1, 0xA66E35A8);
-        context.fill(px, py, px + pw, py + ph, 0xE9090812);
-        context.fill(px, py, px + 3, py + ph, 0xFF9B55E8);
-        context.fill(px + 18, py + 18, px + 58, py + 58, 0xFF241632);
-        context.drawCenteredTextWithShadow(this.textRenderer, Text.literal("✦"), px + 38, py + 27, 0xFFD8A8FF);
-        context.drawTextWithShadow(this.textRenderer, "PlumPack", px + 72, py + 22, 0xFFF7F0FF);
-        context.drawTextWithShadow(this.textRenderer, "CLIENT  •  FABRIC 1.21.11", px + 72, py + 40, 0xFFBDA9D2);
-        context.fill(px + 22, py + 88, px + pw - 22, py + 89, 0x553F3150);
-        context.drawTextWithShadow(this.textRenderer, "ИГРА", px + 24, py + 108, 0xFFB36BFF);
-
-        plumpack$button(context, buttonX, buttonY, buttonW, 42, "ОДИНОЧНАЯ ИГРА", mouseX, mouseY, true);
-        plumpack$button(context, buttonX, buttonY + 52, buttonW, 42, "СЕТЕВАЯ ИГРА", mouseX, mouseY, false);
-        plumpack$button(context, buttonX, buttonY + 104, half, 38, "НАСТРОЙКИ", mouseX, mouseY, false);
-        plumpack$button(context, buttonX + half + 10, buttonY + 104, half, 38, "ВЫЙТИ", mouseX, mouseY, false);
-        plumpack$button(context, this.width - 166, 18, 148, 30, "✈ РАЗРАБОТЧИК", mouseX, mouseY, false);
-
-        if (this.width >= 760) {
-            int hx = px + pw + 46;
-            int hy = py + 42;
-            int hw = Math.max(180, this.width - hx - 42);
-            int hh = Math.min(330, ph - 70);
-            context.fill(hx - 1, hy - 1, hx + hw + 1, hy + hh + 1, 0x665C3A78);
-            context.fill(hx, hy, hx + hw, hy + hh, 0xB90A0814);
-            context.drawTextWithShadow(this.textRenderer, "WELCOME TO", hx + 28, hy + 34, 0xFFBDA9D2);
-            context.drawTextWithShadow(this.textRenderer, "PLUMPACK", hx + 28, hy + 62, 0xFFF7F0FF);
-            context.fill(hx + 28, hy + 92, hx + hw - 28, hy + 94, 0xFF8F43DB);
-            context.drawTextWithShadow(this.textRenderer, "ТВОЙ МИР — ТВОИ ПРАВИЛА", hx + 28, hy + 116, 0xFFD8A8FF);
-            context.drawTextWithShadow(this.textRenderer, "Клиентские функции, визуалы", hx + 28, hy + 154, 0xFFD5C9E2);
-            context.drawTextWithShadow(this.textRenderer, "и настройки в одном месте.", hx + 28, hy + 170, 0xFFD5C9E2);
-            context.drawTextWithShadow(this.textRenderer, "RIGHT SHIFT  •  CLICK GUI", hx + 28, hy + hh - 38, 0xFFB36BFF);
-        }
-
-        context.drawTextWithShadow(this.textRenderer, "Minecraft 1.21.11  •  PlumPack", 12, this.height - 18, 0xFFD0B6E8);
-        context.drawTextWithShadow(this.textRenderer, "PLUM PACK", this.width - this.textRenderer.getWidth("PLUM PACK") - 12, this.height - 18, 0xFFB36BFF);
-    }
-
-    private void plumpack$button(DrawContext context, int x, int y, int w, int h,
-                                 String label, int mouseX, int mouseY, boolean primary) {
-        boolean hovered = mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h;
-        int border = hovered ? 0xFFE0B6FF : 0xFF7135B5;
-        int fill = primary ? (hovered ? 0xFF8738E8 : 0xFF6420C5) : (hovered ? 0xFF28183B : 0xF00D0918);
-        context.fill(x, y, x + w, y + h, border);
-        context.fill(x + 1, y + 1, x + w - 1, y + h - 1, fill);
-        context.fill(x + 2, y + 2, x + w - 2, y + 3, 0x66D9A5FF);
-        context.drawCenteredTextWithShadow(this.textRenderer, Text.literal(label), x + w / 2, y + (h - 8) / 2, 0xFFF7F0FF);
+    private void button(DrawContext c,int x,int y,int w,int h,String s,int mx,int my,boolean primary){
+        boolean hover=mx>=x&&mx<x+w&&my>=y&&my<y+h;
+        int edge=hover?0xFFE0B6FF:0xFF665174;
+        int fill=primary?(hover?0xFF7540B5:0xFF4C2879):(hover?0xFF292032:0xE9100D18);
+        c.fill(x,y,x+w,y+h,edge);c.fill(x+1,y+1,x+w-1,y+h-1,fill);
+        c.drawCenteredTextWithShadow(textRenderer,Text.literal(s),x+w/2,y+(h-8)/2,0xFFF7F0FF);
     }
 }

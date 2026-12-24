@@ -31,7 +31,8 @@ public final class PlumPackFeatures {
     public static boolean purpleSky;
     public static boolean coordinates = true;
     public static boolean fpsHud = true;
-    public static boolean aspectRatioEnabled;\n    public static double aspectRatio = 4.0 / 3.0;
+    public static boolean aspectRatioEnabled;
+    public static double aspectRatio = 4.0 / 3.0;
     public static boolean triggerBot;
     public static boolean freecam;
     public static double freecamX, freecamY, freecamZ;

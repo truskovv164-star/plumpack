@@ -20,6 +20,7 @@ public final class PlumPackScreen extends Screen {
     private final long openedAt=System.nanoTime();
     private int selectedConfig;
     private String notice="Изменения сохраняются автоматически";
+    private int lastEnabledFeatureCount=enabledFeatureCount();
     private long noticeAt=System.nanoTime();
 
     public PlumPackScreen(){super(Text.literal("PlumPack"));}
@@ -152,6 +153,7 @@ public final class PlumPackScreen extends Screen {
         module(c,x,y+58,w,"Xray","Подсветка выбранных блоков",PlumPackFeatures.xray);
         module(c,x+w+18,y+58,w,"JumpCircles","Круг при отрыве от земли",PlumPackFeatures.jumpCircles);
         module(c,x,y+116,w,"WorldParticle","Снежинки / квадраты в мире",PlumPackFeatures.worldParticle);
+        module(c,x+w+18,y+116,w,"Client Sounds","Звуки интерфейса и функций",PlumPackFeatures.clientSounds);
         value(c,x+12,y+180,"ПКМ по Xray переключает набор блоков.");
         value(c,x+12,y+202,"Алмазная руда • Железная руда • Спавнер • Сундук • Бочка");
         value(c,x+12,y+232,"Array List и позиции HUD настраиваются отдельно.");
@@ -201,12 +203,12 @@ public final class PlumPackScreen extends Screen {
             if(hit(mx,my,x+12,y+490,w-24,16)&&b==0){double p=Math.max(0,Math.min(1,(mx-(x+12.0))/(w-24.0)));PlumPackFeatures.hitColorAlpha=(float)p;save();return true;}
             if(hit(mx,my,x+12,y+514,w-24,18)&&b==1){PlumPackFeatures.worldParticleStyle=(PlumPackFeatures.worldParticleStyle+1)%2;save();return true;}
         }
-        if(tab==5){if(hit(mx,my,x,y,w,48)&&b==0){PlumPackFeatures.optimizer=!PlumPackFeatures.optimizer;save();return true;}if(hit(mx,my,x+w+18,y,w,48)&&b==0){PlumPackFeatures.fpsBoost=!PlumPackFeatures.fpsBoost;save();return true;}if(hit(mx,my,x,y+58,w,48)){if(b==0)PlumPackFeatures.xray=!PlumPackFeatures.xray;else PlumPackFeatures.xrayDiamond=!PlumPackFeatures.xrayDiamond;save();return true;}if(hit(mx,my,x+w+18,y+58,w,48)&&b==0){PlumPackFeatures.jumpCircles=!PlumPackFeatures.jumpCircles;save();return true;}if(hit(mx,my,x,y+116,w,48)&&b==0){PlumPackFeatures.worldParticle=!PlumPackFeatures.worldParticle;save();return true;}}
+        if(tab==5){if(hit(mx,my,x,y,w,48)&&b==0){PlumPackFeatures.optimizer=!PlumPackFeatures.optimizer;save();return true;}if(hit(mx,my,x+w+18,y,w,48)&&b==0){PlumPackFeatures.fpsBoost=!PlumPackFeatures.fpsBoost;save();return true;}if(hit(mx,my,x,y+58,w,48)){if(b==0)PlumPackFeatures.xray=!PlumPackFeatures.xray;else PlumPackFeatures.xrayDiamond=!PlumPackFeatures.xrayDiamond;save();return true;}if(hit(mx,my,x+w+18,y+58,w,48)&&b==0){PlumPackFeatures.jumpCircles=!PlumPackFeatures.jumpCircles;save();return true;}if(hit(mx,my,x,y+116,w,48)&&b==0){PlumPackFeatures.worldParticle=!PlumPackFeatures.worldParticle;save();return true;}if(hit(mx,my,x+w+18,y+116,w,48)&&b==0){PlumPackFeatures.clientSounds=!PlumPackFeatures.clientSounds;save();return true;}}
         if(tab==6){List<String> configs=PlumPackConfig.listConfigs();if(hit(mx,my,x,y+40,w,190)&&!configs.isEmpty()){selectedConfig=Math.max(0,Math.min(configs.size()-1,(int)((my-(y+40))/27)));return true;}int bx=x+w+18;if(hit(mx,my,bx+12,y+144,w-24,28)&&b==0){notify(PlumPackConfig.saveConfig("default.cfg")?"Сохранён default.cfg":"Ошибка сохранения");return true;}if(hit(mx,my,bx+12,y+180,w-24,28)&&b==0&&!configs.isEmpty()){String n=configs.get(Math.min(selectedConfig,configs.size()-1));notify(PlumPackConfig.loadConfig(n)?"Загружен "+n:"Ошибка загрузки");return true;}if(hit(mx,my,bx+12,y+216,w-24,28)&&b==0&&!configs.isEmpty()){String n=configs.get(Math.min(selectedConfig,configs.size()-1));notify(PlumPackConfig.deleteConfig(n)?"Удалён "+n:"Нельзя удалить активный CFG");selectedConfig=0;return true;}}
         return super.mouseClicked(click,doubleClick);
     }
     private boolean hit(double mx,double my,int x,int y,int w,int h){return mx>=x&&mx<x+w&&my>=y&&my<y+h;}
-    private void save(){PlumPackConfig.save();notify("Настройки сохранены");}
+    private int enabledFeatureCount(){boolean[] flags={PlumPackFeatures.optimizer,PlumPackFeatures.fpsBoost,PlumPackFeatures.targetEsp,PlumPackFeatures.hitboxes,PlumPackFeatures.purpleSky,PlumPackFeatures.coordinates,PlumPackFeatures.fpsHud,PlumPackFeatures.aspectRatioEnabled,PlumPackFeatures.triggerBot,PlumPackFeatures.freecam,PlumPackFeatures.freelook,PlumPackFeatures.autoSprint,PlumPackFeatures.xray,PlumPackFeatures.arrayList,PlumPackFeatures.chinaHat,PlumPackFeatures.particles,PlumPackFeatures.blockOverlay,PlumPackFeatures.customCrosshair,PlumPackFeatures.itemPhysic,PlumPackFeatures.hitColor,PlumPackFeatures.fullbright,PlumPackFeatures.worldParticle,PlumPackFeatures.hitBubble,PlumPackFeatures.jumpCircles,PlumPackFeatures.hitParticles,PlumPackFeatures.clientSounds};int count=0;for(boolean flag:flags)if(flag)count++;return count;}\n    private void save(){int count=enabledFeatureCount();if(count!=lastEnabledFeatureCount){PlumPackSounds.feature(count>lastEnabledFeatureCount);lastEnabledFeatureCount=count;}PlumPackConfig.save();notify("Настройки сохранены");}
     @Override
     public boolean mouseScrolled(double mouseX,double mouseY,double horizontalAmount,double verticalAmount){
         layout();
@@ -221,7 +223,7 @@ public final class PlumPackScreen extends Screen {
         }
         return super.mouseScrolled(mouseX,mouseY,horizontalAmount,verticalAmount);
     }
-    @Override public boolean keyPressed(KeyInput input){if(input.key()==256&&!closing){closing=true;closingAt=System.nanoTime();return true;}return super.keyPressed(input);}
+    @Override public boolean keyPressed(KeyInput input){if(input.key()==256&&!closing){closing=true;closingAt=System.nanoTime();PlumPackSounds.menuClose();return true;}return super.keyPressed(input);}
     @Override public void removed(){PlumPackConfig.save();}
     @Override public boolean shouldPause(){return false;}
 }

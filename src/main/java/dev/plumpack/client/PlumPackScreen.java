@@ -105,7 +105,8 @@ public final class PlumPackScreen extends Screen {
         value(c,x+12,y+428,"HitColor palette:");
         int[] colors={0x55FF55,0xFF4040,0x40A0FF,0xB36BFF,0xFFFF40,0xFF80D0,0xFFFFFF,0x20E0C0};
         for(int i=0;i<colors.length;i++){int sx=x+12+i*25;c.fill(sx,y+445,sx+19,y+459,0xFF000000|colors[i]);if(PlumPackFeatures.hitColorRgb==colors[i])c.fill(sx-1,y+444,sx+20,y+460,0xFFFFFFFF);}
-        value(c,x+12,y+470,"HitColor transparency: "+Math.round(PlumPackFeatures.hitColorAlpha*100)+"%  •  ПКМ по функции — красить броню");
+        value(c,x+12,y+470,"HitColor mode: "+(PlumPackFeatures.hitColorMode==0?"Skin":"Full")+"  •  ПКМ по HitColor — сменить режим");
+        value(c,x+12,y+484,"Full окрашивает также дополнительные слои, включая броню.");
         slider(c,x+12,y+490,w-24,PlumPackFeatures.hitColorAlpha,0.0,1.0);
         value(c,x+12,y+514,"WorldParticle style: "+(PlumPackFeatures.worldParticleStyle==0?"Snow":"Transparent squares")+"  (ПКМ по функции)");
     }
@@ -154,7 +155,7 @@ public final class PlumPackScreen extends Screen {
             if(hit(mx,my,x+w+18,y+116,w,48)&&b==0){PlumPackFeatures.fullbright=!PlumPackFeatures.fullbright;save();return true;}
             if(hit(mx,my,x,y+174,w,48)&&b==0){PlumPackFeatures.worldParticle=!PlumPackFeatures.worldParticle;save();return true;}
             if(hit(mx,my,x+w+18,y+174,w,48)&&b==0){PlumPackFeatures.itemPhysic=!PlumPackFeatures.itemPhysic;save();return true;}
-            if(hit(mx,my,x,y+232,w,48)){if(b==0)PlumPackFeatures.hitColor=!PlumPackFeatures.hitColor;else PlumPackFeatures.hitColorArmor=!PlumPackFeatures.hitColorArmor;save();return true;}
+            if(hit(mx,my,x,y+232,w,48)){if(b==0)PlumPackFeatures.hitColor=!PlumPackFeatures.hitColor;else PlumPackFeatures.hitColorMode=(PlumPackFeatures.hitColorMode+1)%2;save();return true;}
             if(hit(mx,my,x+w+18,y+232,w,48)&&b==0){PlumPackFeatures.purpleSky=!PlumPackFeatures.purpleSky;save();return true;}
             if(hit(mx,my,x,y+290,w,48)&&b==0){PlumPackFeatures.hitboxes=!PlumPackFeatures.hitboxes;save();return true;}
             if(hit(mx,my,x+w+18,y+290,w,48)&&b==0){PlumPackFeatures.aspectRatioEnabled=!PlumPackFeatures.aspectRatioEnabled;save();return true;}

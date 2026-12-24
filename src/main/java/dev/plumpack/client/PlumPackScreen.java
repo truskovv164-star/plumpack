@@ -6,144 +6,100 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.input.KeyInput;
 import net.minecraft.text.Text;
-
 import java.util.List;
 
-/** Single-page, left-to-right PlumPack control center. */
+/** Tabbed PlumPack ClickGUI with a compact navigation rail and focused module panels. */
 public final class PlumPackScreen extends Screen {
     private static final int BG=0xF0080712, PANEL=0xF0100D20, CARD=0xE8171228;
     private static final int WHITE=0xFFF5F0FF, MUTED=0xFFAAA0C2, PURPLE=0xFFB36BFF;
-    private int left,top,pw,ph,side,contentX,contentW,colW,gap;
+    private static final String[] TABS={"Главная","Combat","Movement","Visual","Player","Misc","Configs"};
+    private int tab=0, left,top,pw,ph,side,contentX,contentW;
     private boolean closing;
     private long closingAt;
     private final long openedAt=System.nanoTime();
     private int selectedConfig;
-    private String notice="Все настройки применяются сразу";
+    private String notice="Изменения сохраняются автоматически";
     private long noticeAt=System.nanoTime();
 
     public PlumPackScreen(){super(Text.literal("PlumPack"));}
     private void layout(){
-        pw=Math.min(width-24,1320); ph=Math.min(height-24,760);
-        left=(width-pw)/2; top=(height-ph)/2; side=Math.max(142,Math.min(176,pw/7));
-        contentX=left+side+18; contentW=pw-side-36; gap=12; colW=(contentW-gap*3)/4;
+        pw=Math.min(width-28,1180); ph=Math.min(height-28,700);
+        left=(width-pw)/2; top=(height-ph)/2; side=Math.max(150,Math.min(184,pw/5));
+        contentX=left+side+20; contentW=pw-side-40;
     }
     @Override public void render(DrawContext c,int mx,int my,float delta){
         layout();
         long now=System.nanoTime();
-        float progress=closing?1.0F-Math.min(1.0F,(now-closingAt)/150_000_000.0F):Math.min(1.0F,(now-openedAt)/190_000_000.0F);
+        float progress=closing?1.0F-Math.min(1.0F,(now-closingAt)/140_000_000.0F):Math.min(1.0F,(now-openedAt)/180_000_000.0F);
         if(closing&&progress<=0){MinecraftClient.getInstance().setScreen(null);return;}
-        c.fill(0,0,width,height,(int)(0xA0*progress)<<24);
-        var m=c.getMatrices();m.pushMatrix();m.translate(width/2f,height/2f);m.scale(.96f+.04f*progress,.96f+.04f*progress);m.translate(-width/2f,-height/2f);
+        c.fill(0,0,width,height,(int)(0xA8*progress)<<24);
+        var m=c.getMatrices();m.pushMatrix();m.translate(width/2f,height/2f);m.scale(.97f+.03f*progress,.97f+.03f*progress);m.translate(-width/2f,-height/2f);
         c.fill(left,top,left+pw,top+ph,BG);c.fill(left,top,left+pw,top+3,accent());
         c.fill(left,top,left+side,top+ph,0xF00B0915);c.fill(left+side,top,left+side+1,top+ph,0xFF342344);
-        c.drawText(textRenderer,"✦",left+18,top+20,PURPLE,true);
-        c.drawText(textRenderer,"PLUMPACK",left+38,top+18,WHITE,true);
-        c.drawText(textRenderer,"CLIENT  •  1.21.11",left+38,top+34,MUTED,false);
-        String[] nav={"⌂  Главная","⚔  Combat","◈  Movement","◇  Visual","♙  Player","⬡  Misc","▣  Configs"};
-        for(int i=0;i<nav.length;i++){int y=top+76+i*39;c.fill(left+10,y,left+side-10,y+30,i==0?0xFF29183C:0x00000000);if(i==0)c.fill(left+10,y,left+13,y+30,PURPLE);c.drawText(textRenderer,nav[i],left+22,y+10,i==0?WHITE:MUTED,false);}
+        c.drawText(textRenderer,"✦",left+18,top+18,PURPLE,true);
+        c.drawText(textRenderer,"PLUMPACK",left+38,top+16,WHITE,true);
+        c.drawText(textRenderer,"CLIENT  •  1.21.11",left+38,top+32,MUTED,false);
+        for(int i=0;i<TABS.length;i++){
+            int y=top+66+i*39;boolean active=i==tab;
+            if(active){c.fill(left+10,y,left+side-10,y+30,0xFF29183C);c.fill(left+10,y,left+13,y+30,PURPLE);}
+            c.drawText(textRenderer,TABS[i],left+23,y+10,active?WHITE:MUTED,false);
+        }
         c.fill(left+14,top+ph-62,left+side-14,top+ph-14,0xFF171126);
-        c.drawText(textRenderer,"✈  Разработчик",left+24,top+ph-52,WHITE,false);
+        c.drawText(textRenderer,"Разработчик",left+24,top+ph-52,WHITE,false);
         c.drawText(textRenderer,"@plumstingray",left+24,top+ph-34,MUTED,false);
-
-        c.drawText(textRenderer,"Добро пожаловать в PlumPack",contentX,top+18,WHITE,true);
-        c.drawText(textRenderer,"Все основные функции и настройки — на одном экране",contentX,top+36,MUTED,false);
-        int right=left+pw-20;
-        c.drawText(textRenderer,"RIGHT SHIFT  •  ESC",right-textRenderer.getWidth("RIGHT SHIFT  •  ESC"),top+26,PURPLE,false);
-        int y=top+60, h=ph-78;
-        int x0=contentX, x1=x0+colW+gap, x2=x1+colW+gap, x3=x2+colW+gap;
-
-        section(c,x0,y,colW,"COMBAT","Бой и наведение");
-        module(c,x0,y+42,colW,"Target ESP","Кольцо, tracer и имя цели",PlumPackFeatures.targetEsp);
-        module(c,x0,y+88,colW,"TriggerBot","Автоматическая атака",PlumPackFeatures.triggerBot);
-        small(c,x0,y+137,colW,"ПКМ по TriggerBot — настройки");
-        if(PlumPackFeatures.triggerBot){
-            small(c,x0,y+158,colW,"Задержка: "+PlumPackFeatures.triggerBotDelayMs+" ms");
-            small(c,x0,y+177,colW,"Дистанция: "+String.format(java.util.Locale.ROOT,"%.1f",PlumPackFeatures.triggerBotRange));
-            small(c,x0,y+196,colW,"Криты: "+(PlumPackFeatures.triggerBotCritOnly?"ON":"OFF")+"  •  Со спринтом: "+(PlumPackFeatures.triggerBotWhileSprinting?"ON":"OFF"));
-        }
-        section(c,x1,y,colW,"MOVEMENT","Передвижение");
-        module(c,x1,y+42,colW,"Freecam","Свободная камера",PlumPackFeatures.freecam);
-        module(c,x1,y+88,colW,"Freelook","Бинд: "+PlumBindManager.getBindName("freelook"),PlumPackFeatures.freelook);
-        small(c,x1,y+130,colW,"Режим: "+(PlumPackFeatures.freelookHoldMode?"Удержание":"Переключение")+"  •  ЛКМ сменить");
-        module(c,x1,y+155,colW,"AutoSprint","Автоматический спринт",PlumPackFeatures.autoSprint);
-        small(c,x1,y+205,colW,".bind add freelook <клавиша>");
-
-        section(c,x2,y,colW,"VISUAL","Визуал и HUD");
-        module(c,x2,y+42,colW,"Purple Sky","Фиолетовое небо",PlumPackFeatures.purpleSky);
-        module(c,x2,y+88,colW,"Hitboxes","Контуры сущностей",PlumPackFeatures.hitboxes);
-        module(c,x2,y+134,colW,"FPS HUD","Счётчик FPS",PlumPackFeatures.fpsHud);
-        module(c,x2,y+180,colW,"Coordinates","Координаты",PlumPackFeatures.coordinates);
-        module(c,x2,y+220,colW,"Aspect Ratio","Включить растянутое разрешение",PlumPackFeatures.aspectRatioEnabled);
-        small(c,x2,y+266,colW,"Соотношение: "+String.format(java.util.Locale.ROOT,"%.2f:1",PlumPackFeatures.aspectRatio));
-        int sliderY=y+287;c.fill(x2+12,sliderY,x2+colW-12,sliderY+4,0xFF443650);
-        int knob=x2+12+(int)((PlumPackFeatures.aspectRatio-1.12)/.75*(colW-24));c.fill(x2+12,sliderY,knob,sliderY+4,PURPLE);c.fill(knob-4,sliderY-4,knob+4,sliderY+8,WHITE);
-        small(c,x2,y+303,colW,PlumPackFeatures.aspectRatioEnabled?"Ползунок меняет пропорции мира":"Включи функцию, чтобы применить");
-
-        section(c,x3,y,colW,"PLAYER  /  MISC","Дополнительно");
-        module(c,x3,y+42,colW,"Optimizer","Оптимизация графики",PlumPackFeatures.optimizer);
-        module(c,x3,y+88,colW,"FPS Boost","Снижение нагрузки",PlumPackFeatures.fpsBoost);
-        module(c,x3,y+134,colW,"Xray","Подсветка выбранных блоков",PlumPackFeatures.xray);
-        small(c,x3,y+182,colW,"ПКМ по Xray — блоки и радиус");
-        c.fill(x3,y+211,x3+colW,y+214,0xFF3B2A50);
-        c.drawText(textRenderer,"CONFIG MANAGER",x3+10,y+226,PURPLE,true);
-        c.drawText(textRenderer,".minecraft/Plum Pack",x3+10,y+244,MUTED,false);
-        List<String> configs=PlumPackConfig.listConfigs();
-        if(configs.isEmpty())c.drawText(textRenderer,"Конфиги пока не созданы",x3+10,y+267,MUTED,false);
-        else{
-            int idx=Math.min(selectedConfig,configs.size()-1);
-            for(int i=0;i<Math.min(3,configs.size());i++){
-                int yy=y+264+i*23;String name=configs.get(i);
-                c.fill(x3+8,yy-3,x3+colW-8,yy+16,i==idx?0xFF2A1B3B:0xFF171222);
-                c.drawText(textRenderer,name,x3+16,yy+1,WHITE,false);
-                if(name.equals(PlumPackConfig.activeConfigName()))c.drawText(textRenderer,"●",x3+colW-22,yy+1,PURPLE,false);
-            }
-        }
-        int by=y+h-96;
-        button(c,x3+8,by,colW-16,24,"СОХРАНИТЬ default.cfg");
-        button(c,x3+8,by+30,colW-16,24,"ЗАГРУЗИТЬ ВЫБРАННЫЙ");
-        button(c,x3+8,by+60,colW-16,24,"УДАЛИТЬ ВЫБРАННЫЙ");
+        c.drawText(textRenderer,titleForTab(),contentX,top+18,WHITE,true);
+        c.drawText(textRenderer,subtitleForTab(),contentX,top+36,MUTED,false);
+        String hint="RIGHT SHIFT  •  ESC";
+        c.drawText(textRenderer,hint,left+pw-20-textRenderer.getWidth(hint),top+25,PURPLE,false);
+        if(tab==0)renderHome(c);
+        else if(tab==1)renderCombat(c);
+        else if(tab==2)renderMovement(c);
+        else if(tab==3)renderVisual(c);
+        else if(tab==4)renderPlayer(c);
+        else if(tab==5)renderMisc(c);
+        else renderConfigs(c);
         c.drawText(textRenderer,notice,contentX,top+ph-20,noticeColor(),false);
         m.popMatrix();
     }
-    private void section(DrawContext c,int x,int y,int w,String title,String desc){c.fill(x,y,x+w,top+ph-12,CARD);c.fill(x,y,x+2,top+ph-12,PURPLE);c.drawText(textRenderer,title,x+12,y+10,WHITE,true);c.drawText(textRenderer,desc,x+12,y+25,MUTED,false);}
-    private void module(DrawContext c,int x,int y,int w,String title,String desc,boolean enabled){c.fill(x+8,y,x+w-8,y+40,0xFF211A30);c.drawText(textRenderer,title,x+17,y+7,WHITE,false);c.drawText(textRenderer,desc,x+17,y+23,MUTED,false);int tx=x+w-39;c.fill(tx,y+12,tx+23,y+26,enabled?0xFF8140C8:0xFF494052);c.fill(enabled?tx+12:tx+2,y+14,enabled?tx+21:tx+11,y+24,WHITE);}
-    private void small(DrawContext c,int x,int y,int w,String value){c.drawText(textRenderer,value,x+12,y+4,MUTED,false);}
-    private void button(DrawContext c,int x,int y,int w,int h,String label){c.fill(x,y,x+w,y+h,0xFF3A2057);c.fill(x+1,y+1,x+w-1,y+h-1,0xFF1D142B);c.drawCenteredTextWithShadow(textRenderer,Text.literal(label),x+w/2,y+8,WHITE);}
-    private int accent(){return 0xFF8F43DB+(int)(25*Math.sin(System.nanoTime()/500_000_000.0));}
+    private String titleForTab(){return switch(tab){case 0->"Панель управления";case 1->"Combat";case 2->"Movement";case 3->"Visual";case 4->"Player";case 5->"Misc";default->"Менеджер конфигов";};}
+    private String subtitleForTab(){return switch(tab){case 0->"Быстрый доступ к основным возможностям";case 1->"Боевые модули и параметры наведения";case 2->"Передвижение и управление камерой";case 3->"Визуальные эффекты, HUD и пропорции";case 4->"Настройки игрока и отображения";case 5->"Дополнительные инструменты клиента";default->"Конфигурации хранятся в .minecraft/Plum Pack";};}
+    private void renderHome(DrawContext c){
+        int w=(contentW-18)/2,y=top+68;
+        card(c,contentX,y,w,112,"PLUM PACK","Minecraft 1.21.11  •  Fabric","Нажми категорию слева, чтобы открыть функции.");
+        card(c,contentX+w+18,y,w,112,"БЫСТРЫЕ КЛАВИШИ","Right Shift — открыть меню","Freelook: "+PlumBindManager.getBindName("freelook"));
+        card(c,contentX,y+128,w,120,"АКТИВНЫЕ МОДУЛИ",activeCount()+" функций включено","Все изменения сохраняются в текущий CFG.");
+        card(c,contentX+w+18,y+128,w,120,"КОНФИГ","default.cfg","Папка: .minecraft/Plum Pack");
+    }
+    private int activeCount(){int n=0;boolean[] a={PlumPackFeatures.targetEsp,PlumPackFeatures.triggerBot,PlumPackFeatures.freecam,PlumPackFeatures.freelook,PlumPackFeatures.autoSprint,PlumPackFeatures.purpleSky,PlumPackFeatures.hitboxes,PlumPackFeatures.fpsHud,PlumPackFeatures.coordinates,PlumPackFeatures.aspectRatioEnabled,PlumPackFeatures.optimizer,PlumPackFeatures.fpsBoost,PlumPackFeatures.xray};for(boolean b:a)if(b)n++;return n;}
+    private void renderCombat(DrawContext c){int w=(contentW-18)/2,y=top+68;module(c,contentX,y,w,"Target ESP","Кольцо, tracer и имя цели",PlumPackFeatures.targetEsp);module(c,contentX+w+18,y,w,"TriggerBot","Автоматическая атака по цели",PlumPackFeatures.triggerBot);option(c,contentX+w+18,y+54,w,"Критические удары",PlumPackFeatures.triggerBotCritOnly);option(c,contentX+w+18,y+86,w,"Атака со спринтом",PlumPackFeatures.triggerBotWhileSprinting);value(c,contentX+w+30,y+132,"Задержка: "+PlumPackFeatures.triggerBotDelayMs+" ms");value(c,contentX+w+30,y+154,"Дистанция: "+String.format(java.util.Locale.ROOT,"%.1f",PlumPackFeatures.triggerBotRange));}
+    private void renderMovement(DrawContext c){int w=(contentW-18)/2,y=top+68;module(c,contentX,y,w,"Freecam","Свободное перемещение камеры",PlumPackFeatures.freecam);module(c,contentX+w+18,y,w,"Freelook","Свободный обзор: "+PlumBindManager.getBindName("freelook"),PlumPackFeatures.freelook);option(c,contentX+w+18,y+54,w,"Режим удержания (выкл. — toggle)",PlumPackFeatures.freelookHoldMode);module(c,contentX,y+66,w,"AutoSprint","Автоматический спринт",PlumPackFeatures.autoSprint);value(c,contentX,y+122,"Бинд Freelook по умолчанию: Left Alt");}
+    private void renderVisual(DrawContext c){int w=(contentW-18)/2,y=top+68;module(c,contentX,y,w,"Purple Sky","Фиолетовое небо",PlumPackFeatures.purpleSky);module(c,contentX+w+18,y,w,"Hitboxes","Контуры сущностей",PlumPackFeatures.hitboxes);module(c,contentX,y+66,w,"FPS HUD","Счётчик FPS",PlumPackFeatures.fpsHud);module(c,contentX+w+18,y+66,w,"Coordinates","Координаты игрока",PlumPackFeatures.coordinates);module(c,contentX,y+132,w,"Aspect Ratio","Растянутая перспектива мира",PlumPackFeatures.aspectRatioEnabled);value(c,contentX+12,y+180,"Соотношение: "+String.format(java.util.Locale.ROOT,"%.2f:1",PlumPackFeatures.aspectRatio));int sx=contentX+12,sy=y+205,sw=w-24;slider(c,sx,sy,sw,PlumPackFeatures.aspectRatio,1.12,1.87);value(c,contentX+12,y+220,"Ползунок действует при включённом Aspect Ratio.");}
+    private void renderPlayer(DrawContext c){int w=(contentW-18)/2,y=top+68;card(c,contentX,y,w,100,"PLAYER","Настройки игрока","Параметры HUD и положения рук доступны в соответствующих редакторах.");card(c,contentX+w+18,y,w,100,"HUD","FPS и координаты","Переключатели находятся во вкладке Visual.");}
+    private void renderMisc(DrawContext c){int w=(contentW-18)/2,y=top+68;module(c,contentX,y,w,"Optimizer","Отключение тяжёлых эффектов",PlumPackFeatures.optimizer);module(c,contentX+w+18,y,w,"FPS Boost","Снижение нагрузки",PlumPackFeatures.fpsBoost);module(c,contentX,y+66,w,"Xray","Подсветка выбранных блоков",PlumPackFeatures.xray);value(c,contentX+12,y+122,"ПКМ по Xray переключает набор блоков.");value(c,contentX+12,y+144,"Алмазная руда • Железная руда • Спавнер • Сундук • Бочка");}
+    private void renderConfigs(DrawContext c){int w=(contentW-18)/2,y=top+68;int x=contentX;c.fill(x,y,x+w,y+260,CARD);c.drawText(textRenderer,"СОХРАНЁННЫЕ CFG",x+14,y+14,PURPLE,true);List<String> configs=PlumPackConfig.listConfigs();if(configs.isEmpty())value(c,x+14,y+48,"Конфиги пока не созданы");else for(int i=0;i<Math.min(7,configs.size());i++){int yy=y+44+i*27;boolean active=i==Math.min(selectedConfig,configs.size()-1);c.fill(x+10,yy-4,x+w-10,yy+18,active?0xFF2A1B3B:0xFF171222);c.drawText(textRenderer,configs.get(i),x+18,yy+2,WHITE,false);if(configs.get(i).equals(PlumPackConfig.activeConfigName()))c.drawText(textRenderer,"●",x+w-25,yy+2,PURPLE,false);}int bx=x+w+18;card(c,bx,y,w,260,"CONFIG MANAGER","Папка .minecraft/Plum Pack","Сохранить, загрузить или удалить выбранный конфиг.");button(c,bx+12,y+144,w-24,28,"СОХРАНИТЬ default.cfg");button(c,bx+12,y+180,w-24,28,"ЗАГРУЗИТЬ ВЫБРАННЫЙ");button(c,bx+12,y+216,w-24,28,"УДАЛИТЬ ВЫБРАННЫЙ");}
+    private void card(DrawContext c,int x,int y,int w,int h,String head,String line,String desc){c.fill(x,y,x+w,y+h,CARD);c.fill(x,y,x+2,y+h,PURPLE);c.drawText(textRenderer,head,x+14,y+14,PURPLE,true);c.drawText(textRenderer,line,x+14,y+43,WHITE,false);c.drawText(textRenderer,desc,x+14,y+64,MUTED,false);}
+    private void module(DrawContext c,int x,int y,int w,String name,String desc,boolean enabled){c.fill(x,y,x+w,y+48,CARD);c.drawText(textRenderer,name,x+14,y+8,WHITE,true);c.drawText(textRenderer,desc,x+14,y+27,MUTED,false);toggle(c,x+w-44,y+15,enabled);}
+    private void option(DrawContext c,int x,int y,int w,String name,boolean enabled){c.fill(x,y,x+w,y+28,0xFF171222);c.drawText(textRenderer,name,x+10,y+9,MUTED,false);toggle(c,x+w-38,y+7,enabled);}
+    private void toggle(DrawContext c,int x,int y,boolean on){c.fill(x,y,x+28,y+14,on?0xFF8140C8:0xFF494052);c.fill(on?x+15:x+2,y+2,on?x+26:x+13,y+12,WHITE);}
+    private void value(DrawContext c,int x,int y,String s){c.drawText(textRenderer,s,x,y,MUTED,false);}
+    private void slider(DrawContext c,int x,int y,int w,double v,double min,double max){int k=x+(int)((v-min)/(max-min)*w);c.fill(x,y,x+w,y+4,0xFF443650);c.fill(x,y,k,y+4,PURPLE);c.fill(k-4,y-4,k+4,y+8,WHITE);}
+    private void button(DrawContext c,int x,int y,int w,int h,String s){c.fill(x,y,x+w,y+h,0xFF3A2057);c.fill(x+1,y+1,x+w-1,y+h-1,0xFF1D142B);c.drawCenteredTextWithShadow(textRenderer,Text.literal(s),x+w/2,y+10,WHITE);}
+    private int accent(){return 0xFF8F43DB+(int)(18*Math.sin(System.nanoTime()/500_000_000.0));}
     private int noticeColor(){return System.nanoTime()-noticeAt<3_000_000_000L?0xFFD8B8FF:MUTED;}
-    private void notify(String value){notice=value;noticeAt=System.nanoTime();}
+    private void notify(String s){notice=s;noticeAt=System.nanoTime();}
     @Override public boolean mouseClicked(Click click,boolean doubleClick){
-        layout();double mx=click.x(),my=click.y();int b=click.button();
-        if(b!=0&&b!=1)return super.mouseClicked(click,doubleClick);
-        int y=top+60,x0=contentX,x1=x0+colW+gap,x2=x1+colW+gap,x3=x2+colW+gap;
-        if(hit(mx,my,x0,y+42,colW,40)&&b==0){PlumPackFeatures.targetEsp=!PlumPackFeatures.targetEsp;PlumPackConfig.save();return true;}
-        if(hit(mx,my,x0,y+88,colW,40)){if(b==1){PlumPackFeatures.triggerBotCritOnly=!PlumPackFeatures.triggerBotCritOnly;}else PlumPackFeatures.triggerBot=!PlumPackFeatures.triggerBot;PlumPackConfig.save();return true;}
-        if(hit(mx,my,x1,y+42,colW,40)&&b==0){PlumPackFeatures.freecam=!PlumPackFeatures.freecam;PlumPackConfig.save();return true;}
-        if(hit(mx,my,x1,y+88,colW,40)&&b==0){PlumPackFeatures.freelookHoldMode=!PlumPackFeatures.freelookHoldMode;PlumPackFeatures.freelook=false;PlumPackConfig.save();return true;}
-        if(hit(mx,my,x1,y+155,colW,40)&&b==0){PlumPackFeatures.autoSprint=!PlumPackFeatures.autoSprint;PlumPackConfig.save();return true;}
-        if(hit(mx,my,x2,y+42,colW,40)&&b==0){PlumPackFeatures.purpleSky=!PlumPackFeatures.purpleSky;PlumPackConfig.save();return true;}
-        if(hit(mx,my,x2,y+88,colW,40)&&b==0){PlumPackFeatures.hitboxes=!PlumPackFeatures.hitboxes;PlumPackConfig.save();return true;}
-        if(hit(mx,my,x2,y+134,colW,40)&&b==0){PlumPackFeatures.fpsHud=!PlumPackFeatures.fpsHud;PlumPackConfig.save();return true;}
-        if(hit(mx,my,x2,y+180,colW,40)&&b==0){PlumPackFeatures.coordinates=!PlumPackFeatures.coordinates;PlumPackConfig.save();return true;}
-        if(hit(mx,my,x2,y+220,colW,40)&&b==0){PlumPackFeatures.aspectRatioEnabled=!PlumPackFeatures.aspectRatioEnabled;PlumPackConfig.save();return true;}
-        if(hit(mx,my,x2,y+283,colW,16)&&b==0){double p=Math.max(0,Math.min(1,(mx-(x2+12.0))/(colW-24.0)));PlumPackFeatures.aspectRatio=Math.round((1.12+p*.75)*100.0)/100.0;PlumPackConfig.save();return true;}
-        if(hit(mx,my,x3,y+42,colW,40)&&b==0){PlumPackFeatures.optimizer=!PlumPackFeatures.optimizer;PlumPackConfig.save();return true;}
-        if(hit(mx,my,x3,y+88,colW,40)&&b==0){PlumPackFeatures.fpsBoost=!PlumPackFeatures.fpsBoost;PlumPackConfig.save();return true;}
-        if(hit(mx,my,x3,y+134,colW,40)){if(b==0)PlumPackFeatures.xray=!PlumPackFeatures.xray;else PlumPackFeatures.xrayDiamond=!PlumPackFeatures.xrayDiamond;PlumPackConfig.save();return true;}
-        List<String> configs=PlumPackConfig.listConfigs();
-        if(hit(mx,my,x3+8,y+261,colW-16,72)&&!configs.isEmpty()){
-            int idx=Math.max(0,Math.min(configs.size()-1,(int)((my-(y+261))/23)));
-            selectedConfig=idx;
-            if(b==0){notify("Выбран конфиг: "+configs.get(idx));return true;}
-            return true;
-        }
-        int by=y+(ph-78)-96;
-        if(hit(mx,my,x3+8,by,colW-16,24)&&b==0){boolean ok=PlumPackConfig.saveConfig("default.cfg");notify(ok?"Сохранён default.cfg":"Не удалось сохранить конфиг");return true;}
-        if(hit(mx,my,x3+8,by+30,colW-16,24)&&b==0){if(!configs.isEmpty()){String name=configs.get(Math.min(selectedConfig,configs.size()-1));boolean ok=PlumPackConfig.loadConfig(name);notify(ok?"Загружен "+name:"Ошибка загрузки");}return true;}
-        if(hit(mx,my,x3+8,by+60,colW-16,24)&&b==0){if(!configs.isEmpty()){String name=configs.get(Math.min(selectedConfig,configs.size()-1));boolean ok=PlumPackConfig.deleteConfig(name);selectedConfig=0;notify(ok?"Удалён "+name:"Нельзя удалить активный конфиг");}return true;}
+        layout();double mx=click.x(),my=click.y();int b=click.button();if(b!=0&&b!=1)return super.mouseClicked(click,doubleClick);
+        for(int i=0;i<TABS.length;i++){int y=top+66+i*39;if(hit(mx,my,left+10,y,side-20,30)&&b==0){tab=i;return true;}}
+        int w=(contentW-18)/2,y=top+68,x=contentX;
+        if(tab==1){if(hit(mx,my,x,y,w,48)&&b==0){PlumPackFeatures.targetEsp=!PlumPackFeatures.targetEsp;save();return true;}if(hit(mx,my,x+w+18,y,w,48)){if(b==0)PlumPackFeatures.triggerBot=!PlumPackFeatures.triggerBot;else PlumPackFeatures.triggerBotCritOnly=!PlumPackFeatures.triggerBotCritOnly;save();return true;}if(hit(mx,my,x+w+18,y+54,w,28)&&b==0){PlumPackFeatures.triggerBotCritOnly=!PlumPackFeatures.triggerBotCritOnly;save();return true;}if(hit(mx,my,x+w+18,y+86,w,28)&&b==0){PlumPackFeatures.triggerBotWhileSprinting=!PlumPackFeatures.triggerBotWhileSprinting;save();return true;}}
+        if(tab==2){if(hit(mx,my,x,y,w,48)&&b==0){PlumPackFeatures.freecam=!PlumPackFeatures.freecam;save();return true;}if(hit(mx,my,x+w+18,y,w,48)){if(b==0)PlumPackFeatures.freelook=!PlumPackFeatures.freelook;else PlumPackFeatures.freelookHoldMode=!PlumPackFeatures.freelookHoldMode;save();return true;}if(hit(mx,my,x+w+18,y+54,w,28)&&b==0){PlumPackFeatures.freelookHoldMode=!PlumPackFeatures.freelookHoldMode;PlumPackFeatures.freelook=false;save();return true;}if(hit(mx,my,x,y+66,w,48)&&b==0){PlumPackFeatures.autoSprint=!PlumPackFeatures.autoSprint;save();return true;}}
+        if(tab==3){if(hit(mx,my,x,y,w,48)&&b==0){PlumPackFeatures.purpleSky=!PlumPackFeatures.purpleSky;save();return true;}if(hit(mx,my,x+w+18,y,w,48)&&b==0){PlumPackFeatures.hitboxes=!PlumPackFeatures.hitboxes;save();return true;}if(hit(mx,my,x,y+66,w,48)&&b==0){PlumPackFeatures.fpsHud=!PlumPackFeatures.fpsHud;save();return true;}if(hit(mx,my,x+w+18,y+66,w,48)&&b==0){PlumPackFeatures.coordinates=!PlumPackFeatures.coordinates;save();return true;}if(hit(mx,my,x,y+132,w,48)&&b==0){PlumPackFeatures.aspectRatioEnabled=!PlumPackFeatures.aspectRatioEnabled;save();return true;}if(hit(mx,my,x+12,y+198,w-24,16)&&b==0){double p=Math.max(0,Math.min(1,(mx-(x+12.0))/(w-24.0)));PlumPackFeatures.aspectRatio=Math.round((1.12+p*.75)*100.0)/100.0;save();return true;}}
+        if(tab==5){if(hit(mx,my,x,y,w,48)&&b==0){PlumPackFeatures.optimizer=!PlumPackFeatures.optimizer;save();return true;}if(hit(mx,my,x+w+18,y,w,48)&&b==0){PlumPackFeatures.fpsBoost=!PlumPackFeatures.fpsBoost;save();return true;}if(hit(mx,my,x,y+66,w,48)){if(b==0)PlumPackFeatures.xray=!PlumPackFeatures.xray;else PlumPackFeatures.xrayDiamond=!PlumPackFeatures.xrayDiamond;save();return true;}}
+        if(tab==6){List<String> configs=PlumPackConfig.listConfigs();if(hit(mx,my,x,y+40,w,190)&&!configs.isEmpty()){selectedConfig=Math.max(0,Math.min(configs.size()-1,(int)((my-(y+40))/27)));return true;}int bx=x+w+18;if(hit(mx,my,bx+12,y+144,w-24,28)&&b==0){notify(PlumPackConfig.saveConfig("default.cfg")?"Сохранён default.cfg":"Ошибка сохранения");return true;}if(hit(mx,my,bx+12,y+180,w-24,28)&&b==0&&!configs.isEmpty()){String n=configs.get(Math.min(selectedConfig,configs.size()-1));notify(PlumPackConfig.loadConfig(n)?"Загружен "+n:"Ошибка загрузки");return true;}if(hit(mx,my,bx+12,y+216,w-24,28)&&b==0&&!configs.isEmpty()){String n=configs.get(Math.min(selectedConfig,configs.size()-1));notify(PlumPackConfig.deleteConfig(n)?"Удалён "+n:"Нельзя удалить активный CFG");selectedConfig=0;return true;}}
         return super.mouseClicked(click,doubleClick);
     }
     private boolean hit(double mx,double my,int x,int y,int w,int h){return mx>=x&&mx<x+w&&my>=y&&my<y+h;}
+    private void save(){PlumPackConfig.save();notify("Настройки сохранены");}
     @Override public boolean keyPressed(KeyInput input){if(input.key()==256&&!closing){closing=true;closingAt=System.nanoTime();return true;}return super.keyPressed(input);}
     @Override public void removed(){PlumPackConfig.save();}
     @Override public boolean shouldPause(){return false;}

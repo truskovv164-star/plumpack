@@ -71,11 +71,50 @@ public final class PlumPackScreen extends Screen {
         card(c,contentX+w+18,y+128,w,120,"КОНФИГ","default.cfg","Папка: .minecraft/Plum Pack");
     }
     private int activeCount(){int n=0;boolean[] a={PlumPackFeatures.targetEsp,PlumPackFeatures.triggerBot,PlumPackFeatures.freecam,PlumPackFeatures.freelook,PlumPackFeatures.autoSprint,PlumPackFeatures.purpleSky,PlumPackFeatures.hitboxes,PlumPackFeatures.fpsHud,PlumPackFeatures.coordinates,PlumPackFeatures.aspectRatioEnabled,PlumPackFeatures.optimizer,PlumPackFeatures.fpsBoost,PlumPackFeatures.xray};for(boolean b:a)if(b)n++;return n;}
-    private void renderCombat(DrawContext c){int w=(contentW-18)/2,y=top+68;module(c,contentX,y,w,"Target ESP","Кольцо, tracer и имя цели",PlumPackFeatures.targetEsp);module(c,contentX+w+18,y,w,"TriggerBot","Автоматическая атака по цели",PlumPackFeatures.triggerBot);option(c,contentX+w+18,y+54,w,"Критические удары",PlumPackFeatures.triggerBotCritOnly);option(c,contentX+w+18,y+86,w,"Атака со спринтом",PlumPackFeatures.triggerBotWhileSprinting);value(c,contentX+w+30,y+132,"Задержка: "+PlumPackFeatures.triggerBotDelayMs+" ms");value(c,contentX+w+30,y+154,"Дистанция: "+String.format(java.util.Locale.ROOT,"%.1f",PlumPackFeatures.triggerBotRange));}
+    private void renderCombat(DrawContext c){
+        int w=(contentW-18)/2,y=top+68,x=contentX;
+        module(c,x,y,w,"Target ESP","Кольцо, tracer и имя цели",PlumPackFeatures.targetEsp);
+        module(c,x+w+18,y,w,"TriggerBot","Автоматическая атака по цели",PlumPackFeatures.triggerBot);
+        module(c,x,y+58,w,"HitBubble","Кольцо в месте попадания",PlumPackFeatures.hitBubble);
+        module(c,x+w+18,y+58,w,"HitParticles","Частицы при попадании",PlumPackFeatures.hitParticles);
+        option(c,x+w+18,y+116,w,"Критические удары",PlumPackFeatures.triggerBotCritOnly);
+        option(c,x+w+18,y+148,w,"Атака со спринтом",PlumPackFeatures.triggerBotWhileSprinting);
+        value(c,x+12,y+124,"Target ESP animation: "+new String[]{"Pulse","Orbit","Wave","Scan","Soul"}[Math.max(0,Math.min(4,PlumPackFeatures.targetEspAnimation))]+" (ПКМ по Target ESP)");
+        value(c,x+w+30,y+194,"Задержка: "+PlumPackFeatures.triggerBotDelayMs+" ms");
+        value(c,x+w+30,y+216,"Дистанция: "+String.format(java.util.Locale.ROOT,"%.1f",PlumPackFeatures.triggerBotRange));
+    }
     private void renderMovement(DrawContext c){int w=(contentW-18)/2,y=top+68;module(c,contentX,y,w,"Freecam","Свободное перемещение камеры",PlumPackFeatures.freecam);module(c,contentX+w+18,y,w,"Freelook","Свободный обзор: "+PlumBindManager.getBindName("freelook"),PlumPackFeatures.freelook);option(c,contentX+w+18,y+54,w,"Режим удержания (выкл. — toggle)",PlumPackFeatures.freelookHoldMode);module(c,contentX,y+66,w,"AutoSprint","Автоматический спринт",PlumPackFeatures.autoSprint);value(c,contentX,y+122,"Бинд Freelook по умолчанию: Left Alt");}
-    private void renderVisual(DrawContext c){int w=(contentW-18)/2,y=top+68;module(c,contentX,y,w,"Purple Sky","Фиолетовое небо",PlumPackFeatures.purpleSky);module(c,contentX+w+18,y,w,"Hitboxes","Контуры сущностей",PlumPackFeatures.hitboxes);module(c,contentX,y+66,w,"FPS HUD","Счётчик FPS",PlumPackFeatures.fpsHud);module(c,contentX+w+18,y+66,w,"Coordinates","Координаты игрока",PlumPackFeatures.coordinates);module(c,contentX,y+132,w,"Aspect Ratio","Растянутая перспектива мира",PlumPackFeatures.aspectRatioEnabled);value(c,contentX+12,y+180,"Соотношение: "+String.format(java.util.Locale.ROOT,"%.2f:1",PlumPackFeatures.aspectRatio));int sx=contentX+12,sy=y+205,sw=w-24;slider(c,sx,sy,sw,PlumPackFeatures.aspectRatio,1.12,1.87);value(c,contentX+12,y+220,"Ползунок действует при включённом Aspect Ratio.");}
+    private void renderVisual(DrawContext c){
+        int w=(contentW-18)/2,y=top+68,x=contentX;
+        module(c,x,y,w,"Array List","Список активных функций справа",PlumPackFeatures.arrayList);
+        module(c,x+w+18,y,w,"China Hat","Конус над игроками",PlumPackFeatures.chinaHat);
+        module(c,x,y+58,w,"Particles","Снежинки вокруг игрока",PlumPackFeatures.particles);
+        module(c,x+w+18,y+58,w,"Block Overlay","Зелёный контур блока",PlumPackFeatures.blockOverlay);
+        module(c,x,y+116,w,"Crosshair","Кастомный прицел",PlumPackFeatures.customCrosshair);
+        module(c,x+w+18,y+116,w,"Fullbright","Максимальная яркость",PlumPackFeatures.fullbright);
+        module(c,x,y+174,w,"WorldParticle","Частицы в мире",PlumPackFeatures.worldParticle);
+        module(c,x+w+18,y+174,w,"ItemPhysic","Физика предметов",PlumPackFeatures.itemPhysic);
+        module(c,x,y+232,w,"HitColor","Цвет при получении урона",PlumPackFeatures.hitColor);
+        module(c,x+w+18,y+232,w,"Purple Sky","Фиолетовое небо",PlumPackFeatures.purpleSky);
+        module(c,x,y+290,w,"Hitboxes","Контуры сущностей",PlumPackFeatures.hitboxes);
+        module(c,x+w+18,y+290,w,"Aspect Ratio","Растянутая перспектива",PlumPackFeatures.aspectRatioEnabled);
+        value(c,x+12,y+348,"Crosshair preset: "+new String[]{"Minecraft","CS 1.6 / CS2","Standoff 2","Valorant","Fortnite","Apex Legends","Overwatch 2","Quake"}[Math.max(0,Math.min(7,PlumPackFeatures.crosshairPreset))]+"  (ПКМ — следующий)");
+        value(c,x+12,y+366,"HitColor: #"+Integer.toHexString(PlumPackFeatures.hitColorRgb)+"  •  Alpha "+Math.round(PlumPackFeatures.hitColorAlpha*100)+"%");
+        value(c,x+12,y+384,"Aspect Ratio: "+String.format(java.util.Locale.ROOT,"%.2f:1",PlumPackFeatures.aspectRatio));
+        slider(c,x+12,y+405,w-24,PlumPackFeatures.aspectRatio,1.12,1.87);
+    }
     private void renderPlayer(DrawContext c){int w=(contentW-18)/2,y=top+68;card(c,contentX,y,w,100,"PLAYER","Настройки игрока","Параметры HUD и положения рук доступны в соответствующих редакторах.");card(c,contentX+w+18,y,w,100,"HUD","FPS и координаты","Переключатели находятся во вкладке Visual.");}
-    private void renderMisc(DrawContext c){int w=(contentW-18)/2,y=top+68;module(c,contentX,y,w,"Optimizer","Отключение тяжёлых эффектов",PlumPackFeatures.optimizer);module(c,contentX+w+18,y,w,"FPS Boost","Снижение нагрузки",PlumPackFeatures.fpsBoost);module(c,contentX,y+66,w,"Xray","Подсветка выбранных блоков",PlumPackFeatures.xray);value(c,contentX+12,y+122,"ПКМ по Xray переключает набор блоков.");value(c,contentX+12,y+144,"Алмазная руда • Железная руда • Спавнер • Сундук • Бочка");}
+    private void renderMisc(DrawContext c){
+        int w=(contentW-18)/2,y=top+68,x=contentX;
+        module(c,x,y,w,"Optimizer","Отключение тяжёлых эффектов",PlumPackFeatures.optimizer);
+        module(c,x+w+18,y,w,"FPS Boost","Снижение нагрузки",PlumPackFeatures.fpsBoost);
+        module(c,x,y+58,w,"Xray","Подсветка выбранных блоков",PlumPackFeatures.xray);
+        module(c,x+w+18,y+58,w,"JumpCircles","Круг при отрыве от земли",PlumPackFeatures.jumpCircles);
+        module(c,x,y+116,w,"WorldParticle","Снежинки / квадраты в мире",PlumPackFeatures.worldParticle);
+        value(c,x+12,y+180,"ПКМ по Xray переключает набор блоков.");
+        value(c,x+12,y+202,"Алмазная руда • Железная руда • Спавнер • Сундук • Бочка");
+        value(c,x+12,y+232,"Array List и позиции HUD настраиваются отдельно.");
+    }
     private void renderConfigs(DrawContext c){int w=(contentW-18)/2,y=top+68;int x=contentX;c.fill(x,y,x+w,y+260,CARD);c.drawText(textRenderer,"СОХРАНЁННЫЕ CFG",x+14,y+14,PURPLE,true);List<String> configs=PlumPackConfig.listConfigs();if(configs.isEmpty())value(c,x+14,y+48,"Конфиги пока не созданы");else for(int i=0;i<Math.min(7,configs.size());i++){int yy=y+44+i*27;boolean active=i==Math.min(selectedConfig,configs.size()-1);c.fill(x+10,yy-4,x+w-10,yy+18,active?0xFF2A1B3B:0xFF171222);c.drawText(textRenderer,configs.get(i),x+18,yy+2,WHITE,false);if(configs.get(i).equals(PlumPackConfig.activeConfigName()))c.drawText(textRenderer,"●",x+w-25,yy+2,PURPLE,false);}int bx=x+w+18;card(c,bx,y,w,260,"CONFIG MANAGER","Папка .minecraft/Plum Pack","Сохранить, загрузить или удалить выбранный конфиг.");button(c,bx+12,y+144,w-24,28,"СОХРАНИТЬ default.cfg");button(c,bx+12,y+180,w-24,28,"ЗАГРУЗИТЬ ВЫБРАННЫЙ");button(c,bx+12,y+216,w-24,28,"УДАЛИТЬ ВЫБРАННЫЙ");}
     private void card(DrawContext c,int x,int y,int w,int h,String head,String line,String desc){c.fill(x,y,x+w,y+h,CARD);c.fill(x,y,x+2,y+h,PURPLE);c.drawText(textRenderer,head,x+14,y+14,PURPLE,true);c.drawText(textRenderer,line,x+14,y+43,WHITE,false);c.drawText(textRenderer,desc,x+14,y+64,MUTED,false);}
     private void module(DrawContext c,int x,int y,int w,String name,String desc,boolean enabled){c.fill(x,y,x+w,y+48,CARD);c.drawText(textRenderer,name,x+14,y+8,WHITE,true);c.drawText(textRenderer,desc,x+14,y+27,MUTED,false);toggle(c,x+w-44,y+15,enabled);}

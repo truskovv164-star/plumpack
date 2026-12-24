@@ -492,6 +492,10 @@ public final class PlumPackFeatures {
             if (jumpCircles) enabled.add("JumpCircles");
             if (hitParticles) enabled.add("HitParticles");
             if (xray) enabled.add("Xray");
+            if (optimizer) enabled.add("Optimizer");
+            if (fpsBoost) enabled.add("FPS Boost");
+            if (purpleSky) enabled.add("Purple Sky");
+            if (hitboxes) enabled.add("Hitboxes");
             if (aspectRatioEnabled) enabled.add("Aspect Ratio");
             if (fpsHud) enabled.add("FPS");
             if (coordinates) enabled.add("Coordinates");

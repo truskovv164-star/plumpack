@@ -13,7 +13,8 @@ public final class PlumPackScreen extends Screen {
     private static final int BG=0xF0080712, PANEL=0xF0100D20, CARD=0xE8171228;
     private static final int WHITE=0xFFF5F0FF, MUTED=0xFFAAA0C2, PURPLE=0xFFB36BFF;
     private static final String[] TABS={"Главная","Combat","Movement","Visual","Player","Misc","Configs"};
-    private int tab=0, left,top,pw,ph,side,contentX,contentW;
+    private int tab=0, left,top,pw,ph,side,contentX,contentW,scrollOffset;
+    private final int[] tabScroll=new int[TABS.length];
     private boolean closing;
     private long closingAt;
     private final long openedAt=System.nanoTime();
@@ -51,6 +52,14 @@ public final class PlumPackScreen extends Screen {
         c.drawText(textRenderer,subtitleForTab(),contentX,top+36,MUTED,false);
         String hint="RIGHT SHIFT  •  ESC";
         c.drawText(textRenderer,hint,left+pw-20-textRenderer.getWidth(hint),top+25,PURPLE,false);
+        // Keep navigation and title fixed; clip and scroll only the content panel.
+        int viewportTop=top+58, viewportBottom=top+ph-40;
+        int viewportHeight=Math.max(1,viewportBottom-viewportTop);
+        int maxScroll=Math.max(0,contentHeightForTab()-Math.max(0,viewportHeight-10));
+        scrollOffset=Math.max(0,Math.min(tabScroll[tab],maxScroll));
+        c.enableScissor(contentX-6,viewportTop,left+pw-12,viewportBottom);
+        m.pushMatrix();
+        m.translate(0.0F,-scrollOffset);
         if(tab==0)renderHome(c);
         else if(tab==1)renderCombat(c);
         else if(tab==2)renderMovement(c);
@@ -58,8 +67,33 @@ public final class PlumPackScreen extends Screen {
         else if(tab==4)renderPlayer(c);
         else if(tab==5)renderMisc(c);
         else renderConfigs(c);
-        c.drawText(textRenderer,notice,contentX,top+ph-20,noticeColor(),false);
         m.popMatrix();
+        c.disableScissor();
+        if(maxScroll>0)renderScrollBar(c,viewportBottom,viewportTop,viewportHeight,maxScroll);
+        c.drawText(textRenderer,notice,contentX,top+ph-20,noticeColor(),false);
+        String scrollHint="КОЛЁСИКО МЫШИ — ПРОКРУТКА";
+        if(maxScroll>0)c.drawText(textRenderer,scrollHint,left+pw-20-textRenderer.getWidth(scrollHint),top+ph-20,MUTED,false);
+        m.popMatrix();
+    }
+    private int contentHeightForTab(){
+        return switch(tab){
+            case 0 -> 260;
+            case 1 -> 250;
+            case 2 -> 150;
+            case 3 -> 548;
+            case 4 -> 210;
+            case 5 -> 270;
+            default -> 280;
+        };
+    }
+    private void renderScrollBar(DrawContext c,int bottom,int viewportTop,int viewportHeight,int maxScroll){
+        int trackX=left+pw-8,trackTop=viewportTop+4,trackBottom=bottom-4;
+        int trackHeight=Math.max(1,trackBottom-trackTop);
+        int thumbHeight=Math.max(28,(int)(trackHeight*(viewportHeight/(double)(viewportHeight+maxScroll))));
+        int thumbTravel=Math.max(0,trackHeight-thumbHeight);
+        int thumbY=trackTop+(int)(thumbTravel*(scrollOffset/(double)Math.max(1,maxScroll)));
+        c.fill(trackX,trackTop,trackX+2,trackBottom,0xFF30253D);
+        c.fill(trackX-1,thumbY,trackX+3,thumbY+thumbHeight,0xFFB36BFF);
     }
     private String titleForTab(){return switch(tab){case 0->"Панель управления";case 1->"Combat";case 2->"Movement";case 3->"Visual";case 4->"Player";case 5->"Misc";default->"Менеджер конфигов";};}
     private String subtitleForTab(){return switch(tab){case 0->"Быстрый доступ к основным возможностям";case 1->"Боевые модули и параметры наведения";case 2->"Передвижение и управление камерой";case 3->"Визуальные эффекты, HUD и пропорции";case 4->"Настройки игрока и отображения";case 5->"Дополнительные инструменты клиента";default->"Конфигурации хранятся в .minecraft/Plum Pack";};}
@@ -136,6 +170,9 @@ public final class PlumPackScreen extends Screen {
     @Override public boolean mouseClicked(Click click,boolean doubleClick){
         layout();double mx=click.x(),my=click.y();int b=click.button();if(b!=0&&b!=1)return super.mouseClicked(click,doubleClick);
         for(int i=0;i<TABS.length;i++){int y=top+66+i*39;if(hit(mx,my,left+10,y,side-20,30)&&b==0){tab=i;return true;}}
+        int viewportTop=top+58,viewportBottom=top+ph-40;
+        if(my<viewportTop||my>=viewportBottom)return super.mouseClicked(click,doubleClick);
+        my+=scrollOffset;
         int w=(contentW-18)/2,y=top+68,x=contentX;
         if(tab==1){
             if(hit(mx,my,x,y,w,48)){if(b==0)PlumPackFeatures.targetEsp=!PlumPackFeatures.targetEsp;else PlumPackFeatures.targetEspAnimation=(PlumPackFeatures.targetEspAnimation+1)%5;save();return true;}
@@ -170,6 +207,20 @@ public final class PlumPackScreen extends Screen {
     }
     private boolean hit(double mx,double my,int x,int y,int w,int h){return mx>=x&&mx<x+w&&my>=y&&my<y+h;}
     private void save(){PlumPackConfig.save();notify("Настройки сохранены");}
+    @Override
+    public boolean mouseScrolled(double mouseX,double mouseY,double horizontalAmount,double verticalAmount){
+        layout();
+        int viewportTop=top+58,viewportBottom=top+ph-40;
+        if(mouseX>=contentX-6&&mouseX<=left+pw-12&&mouseY>=viewportTop&&mouseY<viewportBottom){
+            int maxScroll=Math.max(0,contentHeightForTab()-Math.max(0,(viewportBottom-viewportTop)-10));
+            if(maxScroll>0){
+                tabScroll[tab]=Math.max(0,Math.min(maxScroll,tabScroll[tab]-(int)Math.signum(verticalAmount)*42));
+                scrollOffset=tabScroll[tab];
+                return true;
+            }
+        }
+        return super.mouseScrolled(mouseX,mouseY,horizontalAmount,verticalAmount);
+    }
     @Override public boolean keyPressed(KeyInput input){if(input.key()==256&&!closing){closing=true;closingAt=System.nanoTime();return true;}return super.keyPressed(input);}
     @Override public void removed(){PlumPackConfig.save();}
     @Override public boolean shouldPause(){return false;}

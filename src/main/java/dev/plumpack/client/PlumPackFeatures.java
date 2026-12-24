@@ -57,7 +57,9 @@ public final class PlumPackFeatures {
     public static boolean arrayList = true;
     public static float arrayListX = -1.0F, arrayListY = 8.0F, arrayListScale = 1.0F;
     public static boolean chinaHat, particles, blockOverlay, customCrosshair, itemPhysic;
-    public static boolean hitColor, hitColorArmor, fullbright, worldParticle, hitBubble, jumpCircles, hitParticles;
+    public static boolean hitColor, fullbright, worldParticle, hitBubble, jumpCircles, hitParticles;
+    /** 0 = Skin (base player skin), 1 = Full (base model plus feature layers such as armor). */
+    public static int hitColorMode = 0;
     public static int hitColorRgb = 0x55FF55, crosshairPreset, worldParticleStyle, hitParticleStyle, targetEspAnimation;
     public static float hitColorAlpha = 0.65F;
     public static int worldParticleAmount = 3;
@@ -281,21 +283,6 @@ public final class PlumPackFeatures {
                     radius, net.minecraft.client.render.DrawStyle.stroked((alpha << 24) | 0xB36BFF, 2.0F)).ignoreOcclusion();
         }
 
-        if (hitColor) {
-            for (Entity entity : client.world.getEntities()) {
-                if (!(entity instanceof LivingEntity living) || living.hurtTime <= 0) continue;
-                int alpha = Math.round(hitColorAlpha * 255.0F);
-                int fill = (alpha << 24) | (hitColorRgb & 0xFFFFFF);
-                var tint = net.minecraft.client.render.DrawStyle.filledAndStroked(
-                        0xFF000000 | (hitColorRgb & 0xFFFFFF), 1.2F, fill);
-                net.minecraft.world.debug.gizmo.GizmoDrawing.box(entity.getBoundingBox(), tint).ignoreOcclusion();
-                if (hitColorArmor && living instanceof PlayerEntity player) {
-                    // Armor tint is a separate, slightly brighter overlay around the player bounds.
-                    net.minecraft.world.debug.gizmo.GizmoDrawing.box(player.getBoundingBox().expand(0.025),
-                            net.minecraft.client.render.DrawStyle.stroked(0xFF000000 | (hitColorRgb & 0xFFFFFF), 2.0F)).ignoreOcclusion();
-                }
-            }
-        }
 
         if (hitBubble) {
             long now = System.nanoTime();

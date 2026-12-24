@@ -184,7 +184,7 @@ public final class PlumPackFeatures {
         }
         if (client.player == null || client.world == null) return;
 
-        if (client.player.isOnGround() && !wasOnGround && jumpCircles) {
+        if (!client.player.isOnGround() && wasOnGround && client.player.getVelocity().y > 0.0 && jumpCircles) {
             lastJumpPosition = new Vec3d(client.player.getX(), client.player.getY(), client.player.getZ());
             jumpStartedAt = System.nanoTime();
         }

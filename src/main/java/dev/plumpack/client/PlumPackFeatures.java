@@ -53,6 +53,21 @@ public final class PlumPackFeatures {
     private static final java.util.List<BlockPos> XRAY_MATCHES = new java.util.ArrayList<>();
     private static long lastXrayScanAt;
 
+    // Extra visual modules and their persistent settings.
+    public static boolean arrayList = true;
+    public static float arrayListX = -1.0F, arrayListY = 8.0F, arrayListScale = 1.0F;
+    public static boolean chinaHat, particles, blockOverlay, customCrosshair, itemPhysic;
+    public static boolean hitColor, hitColorArmor, fullbright, worldParticle, hitBubble, jumpCircles, hitParticles;
+    public static int hitColorRgb = 0x55FF55, crosshairPreset, worldParticleStyle, hitParticleStyle, targetEspAnimation;
+    public static float hitColorAlpha = 0.65F;
+    public static int worldParticleAmount = 3;
+    private static double savedGamma = -1.0;
+    private static boolean wasOnGround;
+    private static Vec3d lastJumpPosition = Vec3d.ZERO;
+    private static long jumpStartedAt;
+    private static final java.util.Map<java.util.UUID, Integer> lastHurtTimes = new java.util.HashMap<>();
+    private static final java.util.Map<java.util.UUID, Long> hitEffectTimes = new java.util.HashMap<>();
+
     // First-person hand/item editor offsets in screen pixels and independent scales.
     public static float mainHandX;
     public static float mainHandY;
@@ -82,7 +97,9 @@ public final class PlumPackFeatures {
         net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(PlumPackFeatures::renderTargetStars);
         ClientTickEvents.END_CLIENT_TICK.register(PlumPackFeatures::updatePerformance);
         ClientTickEvents.END_CLIENT_TICK.register(PlumPackFeatures::updateUtilityModules);
+        ClientTickEvents.END_CLIENT_TICK.register(PlumPackFeatures::updateRequestedModules);
         net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(PlumPackFeatures::renderXray);
+        net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(PlumPackFeatures::renderRequestedWorldModules);
     }
 
 

@@ -28,6 +28,7 @@ public final class PlumPackClient implements ClientModInitializer {
             while (openClickGui.wasPressed()) {
                 if (client.currentScreen == null) {
                     client.setScreen(new PlumPackScreen());
+                    PlumPackSounds.menuOpen();
                 }
             }
         });

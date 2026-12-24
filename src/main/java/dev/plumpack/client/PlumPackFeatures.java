@@ -58,6 +58,7 @@ public final class PlumPackFeatures {
     public static float arrayListX = -1.0F, arrayListY = 8.0F, arrayListScale = 1.0F;
     public static boolean chinaHat, particles, blockOverlay, customCrosshair, itemPhysic;
     public static boolean hitColor, fullbright, worldParticle, hitBubble, jumpCircles, hitParticles;
+    public static boolean clientSounds = true;
     /** 0 = Skin (base player skin), 1 = Full (base model plus feature layers such as armor). */
     public static int hitColorMode = 0;
     public static int hitColorRgb = 0x55FF55, crosshairPreset, worldParticleStyle, hitParticleStyle, targetEspAnimation;

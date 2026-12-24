@@ -102,6 +102,12 @@ public final class PlumPackScreen extends Screen {
         value(c,x+12,y+366,"HitColor: #"+Integer.toHexString(PlumPackFeatures.hitColorRgb)+"  •  Alpha "+Math.round(PlumPackFeatures.hitColorAlpha*100)+"%");
         value(c,x+12,y+384,"Aspect Ratio: "+String.format(java.util.Locale.ROOT,"%.2f:1",PlumPackFeatures.aspectRatio));
         slider(c,x+12,y+405,w-24,PlumPackFeatures.aspectRatio,1.12,1.87);
+        value(c,x+12,y+428,"HitColor palette:");
+        int[] colors={0x55FF55,0xFF4040,0x40A0FF,0xB36BFF,0xFFFF40,0xFF80D0,0xFFFFFF,0x20E0C0};
+        for(int i=0;i<colors.length;i++){int sx=x+12+i*25;c.fill(sx,y+445,sx+19,y+459,0xFF000000|colors[i]);if(PlumPackFeatures.hitColorRgb==colors[i])c.fill(sx-1,y+444,sx+20,y+460,0xFFFFFFFF);}
+        value(c,x+12,y+470,"HitColor transparency: "+Math.round(PlumPackFeatures.hitColorAlpha*100)+"%  •  ПКМ по функции — красить броню");
+        slider(c,x+12,y+490,w-24,PlumPackFeatures.hitColorAlpha,0.0,1.0);
+        value(c,x+12,y+514,"WorldParticle style: "+(PlumPackFeatures.worldParticleStyle==0?"Snow":"Transparent squares")+"  (ПКМ по функции)");
     }
     private void renderPlayer(DrawContext c){int w=(contentW-18)/2,y=top+68;card(c,contentX,y,w,100,"PLAYER","Настройки игрока","Параметры HUD и положения рук доступны в соответствующих редакторах.");card(c,contentX+w+18,y,w,100,"HUD","FPS и координаты","Переключатели находятся во вкладке Visual.");}
     private void renderMisc(DrawContext c){
@@ -153,6 +159,9 @@ public final class PlumPackScreen extends Screen {
             if(hit(mx,my,x,y+290,w,48)&&b==0){PlumPackFeatures.hitboxes=!PlumPackFeatures.hitboxes;save();return true;}
             if(hit(mx,my,x+w+18,y+290,w,48)&&b==0){PlumPackFeatures.aspectRatioEnabled=!PlumPackFeatures.aspectRatioEnabled;save();return true;}
             if(hit(mx,my,x+12,y+405,w-24,16)&&b==0){double p=Math.max(0,Math.min(1,(mx-(x+12.0))/(w-24.0)));PlumPackFeatures.aspectRatio=Math.round((1.12+p*.75)*100.0)/100.0;save();return true;}
+            if(hit(mx,my,x+12,y+445,8*25,15)&&b==0){int index=Math.max(0,Math.min(7,(int)((mx-(x+12))/25)));int[] colors={0x55FF55,0xFF4040,0x40A0FF,0xB36BFF,0xFFFF40,0xFF80D0,0xFFFFFF,0x20E0C0};PlumPackFeatures.hitColorRgb=colors[index];save();return true;}
+            if(hit(mx,my,x+12,y+490,w-24,16)&&b==0){double p=Math.max(0,Math.min(1,(mx-(x+12.0))/(w-24.0)));PlumPackFeatures.hitColorAlpha=(float)p;save();return true;}
+            if(hit(mx,my,x+12,y+514,w-24,18)&&b==1){PlumPackFeatures.worldParticleStyle=(PlumPackFeatures.worldParticleStyle+1)%2;save();return true;}
         }
         if(tab==5){if(hit(mx,my,x,y,w,48)&&b==0){PlumPackFeatures.optimizer=!PlumPackFeatures.optimizer;save();return true;}if(hit(mx,my,x+w+18,y,w,48)&&b==0){PlumPackFeatures.fpsBoost=!PlumPackFeatures.fpsBoost;save();return true;}if(hit(mx,my,x,y+58,w,48)){if(b==0)PlumPackFeatures.xray=!PlumPackFeatures.xray;else PlumPackFeatures.xrayDiamond=!PlumPackFeatures.xrayDiamond;save();return true;}if(hit(mx,my,x+w+18,y+58,w,48)&&b==0){PlumPackFeatures.jumpCircles=!PlumPackFeatures.jumpCircles;save();return true;}if(hit(mx,my,x,y+116,w,48)&&b==0){PlumPackFeatures.worldParticle=!PlumPackFeatures.worldParticle;save();return true;}}
         if(tab==6){List<String> configs=PlumPackConfig.listConfigs();if(hit(mx,my,x,y+40,w,190)&&!configs.isEmpty()){selectedConfig=Math.max(0,Math.min(configs.size()-1,(int)((my-(y+40))/27)));return true;}int bx=x+w+18;if(hit(mx,my,bx+12,y+144,w-24,28)&&b==0){notify(PlumPackConfig.saveConfig("default.cfg")?"Сохранён default.cfg":"Ошибка сохранения");return true;}if(hit(mx,my,bx+12,y+180,w-24,28)&&b==0&&!configs.isEmpty()){String n=configs.get(Math.min(selectedConfig,configs.size()-1));notify(PlumPackConfig.loadConfig(n)?"Загружен "+n:"Ошибка загрузки");return true;}if(hit(mx,my,bx+12,y+216,w-24,28)&&b==0&&!configs.isEmpty()){String n=configs.get(Math.min(selectedConfig,configs.size()-1));notify(PlumPackConfig.deleteConfig(n)?"Удалён "+n:"Нельзя удалить активный CFG");selectedConfig=0;return true;}}

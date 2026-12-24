@@ -10,7 +10,7 @@ public final class PlumPackSounds {
     private PlumPackSounds() {}
 
     public static void feature(boolean enabled) {
-        play(enabled ? SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME : SoundEvents.BLOCK_NOTE_BLOCK_BASS,
+        play(enabled ? SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME : SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(),
                 enabled ? 1.28F : 0.78F, 0.34F);
     }
 
@@ -23,7 +23,7 @@ public final class PlumPackSounds {
     }
 
     public static void click() {
-        play(SoundEvents.UI_BUTTON_CLICK, 1.12F, 0.20F);
+        play(SoundEvents.UI_BUTTON_CLICK.value(), 1.12F, 0.20F);
     }
 
     private static void play(SoundEvent sound, float pitch, float volume) {

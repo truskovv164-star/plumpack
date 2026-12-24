@@ -128,6 +128,12 @@ public final class PlumBindManager {
         return true;
     }
 
+    public static String getBindName(String module) {
+        Integer key = BINDS.get(module);
+        if (key == null && module.equals("freelook")) key = GLFW.GLFW_KEY_LEFT_ALT;
+        return key == null ? "NONE" : keyName(key).toUpperCase(Locale.ROOT);
+    }
+
     static void loadBind(String module, String keyName) {
         String normalized = normalizeModule(module);
         int key = parseKey(keyName);

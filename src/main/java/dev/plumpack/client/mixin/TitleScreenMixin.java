@@ -61,9 +61,12 @@ public abstract class TitleScreenMixin extends Screen {
     }
 
     private int menuY() {
+        // Keep the action group directly under the PlumPack branding instead of
+        // pushing it toward the bottom on 16:9 and ultrawide displays.
         int logoY = Math.max(24, this.height / 9);
-        int desired = Math.max((int)(this.height * 0.51F), logoY + 150);
-        return Math.min(desired, Math.max(logoY + 110, this.height - 190));
+        int desired = logoY + 148;
+        int lowestSafe = this.height - 150;
+        return Math.max(logoY + 104, Math.min(desired, lowestSafe));
     }
 
     @Inject(method = "render", at = @At("TAIL"))

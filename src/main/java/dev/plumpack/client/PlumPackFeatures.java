@@ -44,6 +44,7 @@ public final class PlumPackFeatures {
     public static int triggerBotDelayMs = 120;
     public static double triggerBotRange = 4.0;
     public static boolean triggerBotCritOnly = true;
+    public static boolean triggerBotWhileSprinting = true;
     private static long lastTriggerAt;
     public static boolean xray;
     public static boolean xrayDiamond = true, xrayIron = true, xraySpawner = true, xrayChest = true, xrayBarrel = true;
@@ -124,7 +125,7 @@ public final class PlumPackFeatures {
                     && !client.player.isInLava()
                     && !client.player.isClimbing()
                     && !client.player.hasVehicle()
-                    && !client.player.isSprinting());
+                    && (!client.player.isSprinting() || triggerBotWhileSprinting));
             boolean delayReady = triggerBotCritOnly || now - lastTriggerAt >= triggerBotDelayMs;
             if (target instanceof LivingEntity living && target != client.player && living.isAlive()
                     && client.player.distanceTo(target) <= triggerBotRange

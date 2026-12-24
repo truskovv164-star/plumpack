@@ -67,6 +67,8 @@ public final class PlumPackFeatures {
     private static long jumpStartedAt;
     private static final java.util.Map<java.util.UUID, Integer> lastHurtTimes = new java.util.HashMap<>();
     private static final java.util.Map<java.util.UUID, Long> hitEffectTimes = new java.util.HashMap<>();
+    private static boolean arrayListDragging;
+    private static double arrayListDragOffsetX, arrayListDragOffsetY;
 
     // First-person hand/item editor offsets in screen pixels and independent scales.
     public static float mainHandX;
@@ -193,7 +195,8 @@ public final class PlumPackFeatures {
                 double x = client.player.getX() + (client.world.random.nextDouble() - 0.5) * 18.0;
                 double y = client.player.getY() + 2.0 + client.world.random.nextDouble() * 10.0;
                 double z = client.player.getZ() + (client.world.random.nextDouble() - 0.5) * 18.0;
-                client.world.addParticle(net.minecraft.particle.ParticleTypes.SNOWFLAKE,
+                client.world.addParticle(worldParticleStyle == 0 ? net.minecraft.particle.ParticleTypes.SNOWFLAKE
+                                : net.minecraft.particle.ParticleTypes.WAX_ON,
                         x, y, z, 0.0, -0.025, 0.0);
             }
         }
@@ -227,8 +230,14 @@ public final class PlumPackFeatures {
                             double vx = (client.world.random.nextDouble() - 0.5) * 0.22;
                             double vy = client.world.random.nextDouble() * 0.18;
                             double vz = (client.world.random.nextDouble() - 0.5) * 0.22;
-                            client.world.addParticle(net.minecraft.particle.ParticleTypes.CRIT,
-                                    entity.getX(), entity.getY() + entity.getHeight() * 0.55,
+                            var effect = switch (Math.floorMod(hitParticleStyle, 5)) {
+                        case 1 -> net.minecraft.particle.ParticleTypes.ENCHANT;
+                        case 2 -> net.minecraft.particle.ParticleTypes.FLAME;
+                        case 3 -> net.minecraft.particle.ParticleTypes.HEART;
+                        case 4 -> net.minecraft.particle.ParticleTypes.SNOWFLAKE;
+                        default -> net.minecraft.particle.ParticleTypes.CRIT;
+                    };
+                    client.world.addParticle(effect, entity.getX(), entity.getY() + entity.getHeight() * 0.55,
                                     entity.getZ(), vx, vy, vz);
                         }
                     }
@@ -270,6 +279,22 @@ public final class PlumPackFeatures {
             int alpha = (int)(220 * (1.0 - progress));
             net.minecraft.world.debug.gizmo.GizmoDrawing.circle(lastJumpPosition.add(0, 0.06, 0),
                     radius, net.minecraft.client.render.DrawStyle.stroked((alpha << 24) | 0xB36BFF, 2.0F)).ignoreOcclusion();
+        }
+
+        if (hitColor) {
+            for (Entity entity : client.world.getEntities()) {
+                if (!(entity instanceof LivingEntity living) || living.hurtTime <= 0) continue;
+                int alpha = Math.round(hitColorAlpha * 255.0F);
+                int fill = (alpha << 24) | (hitColorRgb & 0xFFFFFF);
+                var tint = net.minecraft.client.render.DrawStyle.filledAndStroked(
+                        0xFF000000 | (hitColorRgb & 0xFFFFFF), 1.2F, fill);
+                net.minecraft.world.debug.gizmo.GizmoDrawing.box(entity.getBoundingBox(), tint).ignoreOcclusion();
+                if (hitColorArmor && living instanceof PlayerEntity player) {
+                    // Armor tint is a separate, slightly brighter overlay around the player bounds.
+                    net.minecraft.world.debug.gizmo.GizmoDrawing.box(player.getBoundingBox().expand(0.025),
+                            net.minecraft.client.render.DrawStyle.stroked(0xFF000000 | (hitColorRgb & 0xFFFFFF), 2.0F)).ignoreOcclusion();
+                }
+            }
         }
 
         if (hitBubble) {
@@ -359,7 +384,12 @@ public final class PlumPackFeatures {
         Box box = target.getBoundingBox();
         double radius = Math.max(box.maxX - box.minX, box.maxZ - box.minZ) * 0.5 + 0.22;
         // Float both rings smoothly around the target instead of locking them to the ground.
-        double verticalBob = 0.43 + 0.30 * Math.sin(phase * 1.35);
+        double verticalBob = switch (Math.floorMod(targetEspAnimation, 5)) {
+            case 2 -> 0.35 + 0.48 * Math.sin(phase * 1.7); // Wave
+            case 3 -> 0.20 + 0.08 * Math.sin(phase * 0.5); // Scan
+            case 4 -> 0.52 + 0.22 * Math.sin(phase * 2.0); // Soul
+            default -> 0.43 + 0.30 * Math.sin(phase * 1.35);
+        };
         Vec3d feet = new Vec3d(target.getX(), box.minY + verticalBob, target.getZ());
 
         int purple = targetEspColor & 0xFFFFFF;
@@ -377,6 +407,23 @@ public final class PlumPackFeatures {
                 feet, (float)(radius + 0.055 + pulse * 0.035), outerStyle).ignoreOcclusion();
         net.minecraft.world.debug.gizmo.GizmoDrawing.circle(
                 feet, (float)(radius - 0.015 + pulse * 0.018), innerStyle).ignoreOcclusion();
+        if (targetEspAnimation == 1) { // Orbit
+            double a = phase * 1.8;
+            Vec3d orbit = feet.add(Math.cos(a) * (radius + 0.18), 0.16, Math.sin(a) * (radius + 0.18));
+            net.minecraft.world.debug.gizmo.GizmoDrawing.line(orbit, orbit.add(0, 0.22, 0), 0xFFFFB5F5, 2.0F).ignoreOcclusion();
+        } else if (targetEspAnimation == 3) { // Scan
+            double a = phase * 1.2;
+            Vec3d scan = feet.add(Math.cos(a) * radius, 0.02, Math.sin(a) * radius);
+            net.minecraft.world.debug.gizmo.GizmoDrawing.line(feet, scan, 0xFFFFB5F5, 1.7F).ignoreOcclusion();
+        } else if (targetEspAnimation == 4) { // Soul
+            for (int i = 0; i < 4; i++) {
+                double a = phase * 1.3 + i * Math.PI / 2.0;
+                Vec3d soul = new Vec3d(target.getX() + Math.cos(a) * (radius + 0.14),
+                        box.minY + 0.35 + ((phase * 0.45 + i * 0.23) % Math.max(0.7, box.maxY - box.minY)),
+                        target.getZ() + Math.sin(a) * (radius + 0.14));
+                net.minecraft.world.debug.gizmo.GizmoDrawing.line(soul, soul.add(0, 0.12, 0), 0xDDB36BFF, 1.4F).ignoreOcclusion();
+            }
+        }
 
         Vec3d cameraPos = client.gameRenderer.getCamera().getCameraPos();
         Vec3d targetCenter = new Vec3d(target.getX(),
@@ -407,6 +454,26 @@ public final class PlumPackFeatures {
         }
 
         if (arrayList) {
+            long windowHandle = client.getWindow().getHandle();
+            try (org.lwjgl.system.MemoryStack stack = org.lwjgl.system.MemoryStack.stackPush()) {
+                var px = stack.mallocDouble(1);
+                var py = stack.mallocDouble(1);
+                org.lwjgl.glfw.GLFW.glfwGetCursorPos(windowHandle, px, py);
+                double mouseX = px.get(0) * context.getScaledWindowWidth() / Math.max(1.0, client.getWindow().getWidth());
+                double mouseY = py.get(0) * context.getScaledWindowHeight() / Math.max(1.0, client.getWindow().getHeight());
+                boolean down = org.lwjgl.glfw.GLFW.glfwGetMouseButton(windowHandle, org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_LEFT) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
+                double right = arrayListX < 0 ? context.getScaledWindowWidth() - 8 : arrayListX;
+                if (down && !arrayListDragging && mouseX <= right && mouseX >= right - 150 && mouseY >= arrayListY && mouseY <= arrayListY + 180) {
+                    arrayListDragging = true;
+                    arrayListDragOffsetX = right - mouseX;
+                    arrayListDragOffsetY = arrayListY - mouseY;
+                }
+                if (!down) arrayListDragging = false;
+                if (down && arrayListDragging) {
+                    arrayListX = (float)Math.max(80, Math.min(context.getScaledWindowWidth() - 8, mouseX + arrayListDragOffsetX));
+                    arrayListY = (float)Math.max(4, Math.min(context.getScaledWindowHeight() - 24, mouseY + arrayListDragOffsetY));
+                }
+            }
             java.util.List<String> enabled = new java.util.ArrayList<>();
             if (targetEsp) enabled.add("Target ESP");
             if (triggerBot) enabled.add("TriggerBot");

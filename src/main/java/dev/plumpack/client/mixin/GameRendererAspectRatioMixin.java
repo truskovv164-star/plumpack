@@ -25,7 +25,7 @@ public abstract class GameRendererAspectRatioMixin {
     private void plumpack$applyStretchedAspect(float fovDegrees,
                                                 CallbackInfoReturnable<Matrix4f> cir) {
         MinecraftClient client = MinecraftClient.getInstance();
-        if (client == null || client.world == null || client.getWindow() == null) {
+        if (!PlumPackFeatures.aspectRatioEnabled || client == null || client.world == null || client.getWindow() == null) {
             return;
         }
 

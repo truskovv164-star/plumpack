@@ -170,6 +170,124 @@ public final class PlumPackFeatures {
         } else XRAY_MATCHES.clear();
     }
 
+
+    private static void updateRequestedModules(MinecraftClient client) {
+        if (client.options == null) return;
+        if (fullbright) {
+            if (savedGamma < 0.0) savedGamma = client.options.getGamma().getValue();
+            client.options.getGamma().setValue(16.0);
+        } else if (savedGamma >= 0.0) {
+            client.options.getGamma().setValue(savedGamma);
+            savedGamma = -1.0;
+        }
+        if (client.player == null || client.world == null) return;
+
+        if (client.player.isOnGround() && !wasOnGround && jumpCircles) {
+            lastJumpPosition = client.player.getPos();
+            jumpStartedAt = System.nanoTime();
+        }
+        wasOnGround = client.player.isOnGround();
+
+        if (worldParticle && client.world.getTime() % 3 == 0) {
+            for (int i = 0; i < Math.max(1, Math.min(12, worldParticleAmount)); i++) {
+                double x = client.player.getX() + (client.world.random.nextDouble() - 0.5) * 18.0;
+                double y = client.player.getY() + 2.0 + client.world.random.nextDouble() * 10.0;
+                double z = client.player.getZ() + (client.world.random.nextDouble() - 0.5) * 18.0;
+                client.world.addParticle(net.minecraft.particle.ParticleTypes.SNOWFLAKE,
+                        x, y, z, 0.0, -0.025, 0.0);
+            }
+        }
+        if (particles && client.world.getTime() % 5 == 0) {
+            for (int i = 0; i < 2; i++) {
+                double x = client.player.getX() + (client.world.random.nextDouble() - 0.5) * 5.0;
+                double y = client.player.getY() + client.world.random.nextDouble() * 3.0;
+                double z = client.player.getZ() + (client.world.random.nextDouble() - 0.5) * 5.0;
+                client.world.addParticle(net.minecraft.particle.ParticleTypes.SNOWFLAKE,
+                        x, y, z, 0.0, 0.012, 0.0);
+            }
+        }
+
+        if (itemPhysic) {
+            for (Entity entity : client.world.getEntities()) {
+                if (entity instanceof net.minecraft.entity.ItemEntity item && item.isOnGround()) {
+                    item.setYaw(item.getYaw() + 1.5F);
+                    item.setPitch(82.0F);
+                }
+            }
+        }
+
+        if (hitBubble || hitParticles) {
+            for (Entity entity : client.world.getEntities()) {
+                if (!(entity instanceof LivingEntity living) || entity == client.player) continue;
+                int previous = lastHurtTimes.getOrDefault(entity.getUuid(), 0);
+                if (living.hurtTime > previous && living.hurtTime > 0) {
+                    hitEffectTimes.put(entity.getUuid(), System.nanoTime());
+                    if (hitParticles) {
+                        for (int i = 0; i < 10; i++) {
+                            double vx = (client.world.random.nextDouble() - 0.5) * 0.22;
+                            double vy = client.world.random.nextDouble() * 0.18;
+                            double vz = (client.world.random.nextDouble() - 0.5) * 0.22;
+                            client.world.addParticle(net.minecraft.particle.ParticleTypes.CRIT,
+                                    entity.getX(), entity.getY() + entity.getHeight() * 0.55,
+                                    entity.getZ(), vx, vy, vz);
+                        }
+                    }
+                }
+                lastHurtTimes.put(entity.getUuid(), living.hurtTime);
+            }
+        }
+    }
+
+    private static void renderRequestedWorldModules(net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext context) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.world == null || client.player == null) return;
+
+        if (blockOverlay && client.crosshairTarget instanceof net.minecraft.util.hit.BlockHitResult blockHit
+                && client.crosshairTarget.getType() == HitResult.Type.BLOCK) {
+            net.minecraft.world.debug.gizmo.GizmoDrawing.box(new Box(blockHit.getBlockPos()),
+                    net.minecraft.client.render.DrawStyle.stroked(0xFF55FF55, 2.0F)).ignoreOcclusion();
+        }
+
+        if (chinaHat) {
+            for (PlayerEntity player : client.world.getPlayers()) {
+                if (player.squaredDistanceTo(client.player) > 48.0 * 48.0) continue;
+                double y = player.getY() + player.getHeight() + 0.12;
+                Vec3d center = new Vec3d(player.getX(), y, player.getZ());
+                net.minecraft.world.debug.gizmo.GizmoDrawing.circle(center, 0.48F,
+                        net.minecraft.client.render.DrawStyle.stroked(0xDDB36BFF, 1.8F)).ignoreOcclusion();
+                Vec3d tip = center.add(0, 0.42, 0);
+                for (int i = 0; i < 16; i++) {
+                    double a = Math.PI * 2.0 * i / 16.0;
+                    Vec3d edge = center.add(Math.cos(a) * 0.48, 0, Math.sin(a) * 0.48);
+                    net.minecraft.world.debug.gizmo.GizmoDrawing.line(edge, tip, 0xDDB36BFF, 1.0F).ignoreOcclusion();
+                }
+            }
+        }
+
+        if (jumpCircles && System.nanoTime() - jumpStartedAt < 900_000_000L && jumpStartedAt != 0L) {
+            double progress = (System.nanoTime() - jumpStartedAt) / 900_000_000.0;
+            float radius = (float)(0.2 + progress * 1.5);
+            int alpha = (int)(220 * (1.0 - progress));
+            net.minecraft.world.debug.gizmo.GizmoDrawing.circle(lastJumpPosition.add(0, 0.06, 0),
+                    radius, net.minecraft.client.render.DrawStyle.stroked((alpha << 24) | 0xB36BFF, 2.0F)).ignoreOcclusion();
+        }
+
+        if (hitBubble) {
+            long now = System.nanoTime();
+            for (var entry : hitEffectTimes.entrySet()) {
+                Entity target = client.world.getEntity(entry.getKey());
+                if (target == null) continue;
+                double progress = (now - entry.getValue()) / 450_000_000.0;
+                if (progress < 0 || progress > 1) continue;
+                float radius = (float)(0.12 + progress * 0.85);
+                int alpha = (int)(230 * (1.0 - progress));
+                Vec3d pos = target.getPos().add(0, target.getHeight() * 0.55, 0);
+                net.minecraft.world.debug.gizmo.GizmoDrawing.circle(pos, radius,
+                        net.minecraft.client.render.DrawStyle.stroked((alpha << 24) | 0xB36BFF, 1.6F)).ignoreOcclusion();
+            }
+        }
+    }
+
     private static void updateFreecam(MinecraftClient client) {
         if (!freecam || client.player == null || client.world == null) {
             freecamInitialized = false;
@@ -288,7 +406,84 @@ public final class PlumPackFeatures {
                     coords, 0xFFB36BFF, coordinatesHudScale);
         }
 
+        if (arrayList) {
+            java.util.List<String> enabled = new java.util.ArrayList<>();
+            if (targetEsp) enabled.add("Target ESP");
+            if (triggerBot) enabled.add("TriggerBot");
+            if (freecam) enabled.add("Freecam");
+            if (freelook) enabled.add("Freelook");
+            if (autoSprint) enabled.add("AutoSprint");
+            if (chinaHat) enabled.add("China Hat");
+            if (particles) enabled.add("Particles");
+            if (blockOverlay) enabled.add("Block Overlay");
+            if (customCrosshair) enabled.add("Crosshair");
+            if (itemPhysic) enabled.add("ItemPhysic");
+            if (hitColor) enabled.add("HitColor");
+            if (fullbright) enabled.add("Fullbright");
+            if (worldParticle) enabled.add("WorldParticle");
+            if (hitBubble) enabled.add("HitBubble");
+            if (jumpCircles) enabled.add("JumpCircles");
+            if (hitParticles) enabled.add("HitParticles");
+            if (xray) enabled.add("Xray");
+            if (aspectRatioEnabled) enabled.add("Aspect Ratio");
+            if (fpsHud) enabled.add("FPS");
+            if (coordinates) enabled.add("Coordinates");
+            int x = arrayListX < 0 ? context.getScaledWindowWidth() - 8 : (int)arrayListX;
+            int y = (int)arrayListY;
+            for (String name : enabled) {
+                int w = client.textRenderer.getWidth(name) + 12;
+                context.fill(x - w, y, x, y + 13, 0xA0100B1C);
+                context.fill(x - 2, y, x, y + 13, 0xFFB36BFF);
+                context.drawText(client.textRenderer, Text.literal(name), x - w + 5, y + 3, 0xFFF4E9FF, true);
+                y += 14;
+            }
+        }
+        if (customCrosshair) renderCustomCrosshair(context);
 
+
+    }
+
+
+    private static void renderCustomCrosshair(DrawContext c) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        int cx = c.getScaledWindowWidth() / 2, cy = c.getScaledWindowHeight() / 2;
+        int color = 0xFF55FF55;
+        switch (Math.max(0, Math.min(7, crosshairPreset))) {
+            case 1 -> { // CS: compact dynamic cross
+                c.fill(cx-1,cy-7,cx+1,cy-2,color); c.fill(cx-1,cy+2,cx+1,cy+7,color);
+                c.fill(cx-7,cy-1,cx-2,cy+1,color); c.fill(cx+2,cy-1,cx+7,cy+1,color);
+            }
+            case 2 -> { // Standoff 2
+                c.fill(cx-1,cy-8,cx+1,cy-3,color); c.fill(cx-1,cy+3,cx+1,cy+8,color);
+                c.fill(cx-8,cy-1,cx-3,cy+1,color); c.fill(cx+3,cy-1,cx+8,cy+1,color);
+                c.fill(cx-1,cy-1,cx+1,cy+1,color);
+            }
+            case 3 -> { // Valorant
+                c.fill(cx-1,cy-6,cx+1,cy-2,color); c.fill(cx-1,cy+2,cx+1,cy+6,color);
+                c.fill(cx-6,cy-1,cx-2,cy+1,color); c.fill(cx+2,cy-1,cx+6,cy+1,color);
+            }
+            case 4 -> { // Fortnite
+                c.fill(cx-1,cy-9,cx+1,cy-3,color); c.fill(cx-1,cy+3,cx+1,cy+9,color);
+                c.fill(cx-9,cy-1,cx-3,cy+1,color); c.fill(cx+3,cy-1,cx+9,cy+1,color);
+                c.fill(cx-2,cy-2,cx+2,cy+2,color);
+            }
+            case 5 -> { // Apex
+                c.fill(cx-1,cy-5,cx+1,cy+5,color); c.fill(cx-5,cy-1,cx+5,cy+1,color);
+                c.fill(cx-1,cy-1,cx+1,cy+1,0xFFFFFFFF);
+            }
+            case 6 -> { // Overwatch
+                c.fill(cx-1,cy-8,cx+1,cy-3,color); c.fill(cx-1,cy+3,cx+1,cy+8,color);
+                c.fill(cx-8,cy-1,cx-3,cy+1,color); c.fill(cx+3,cy-1,cx+8,cy+1,color);
+                c.fill(cx-2,cy-2,cx+2,cy+2,0xFFFFFFFF);
+            }
+            case 7 -> { // Quake
+                c.fill(cx-1,cy-4,cx+1,cy+4,color); c.fill(cx-4,cy-1,cx+4,cy+1,color);
+            }
+            default -> { // Minecraft-inspired
+                c.fill(cx-1,cy-7,cx+1,cy-2,color); c.fill(cx-1,cy+2,cx+1,cy+7,color);
+                c.fill(cx-7,cy-1,cx-2,cy+1,color); c.fill(cx+2,cy-1,cx+7,cy+1,color);
+            }
+        }
     }
 
     private static void panel(DrawContext c, int x, int y, String value, int accent, float scale) {

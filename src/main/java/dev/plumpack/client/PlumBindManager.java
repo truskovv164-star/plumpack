@@ -43,6 +43,7 @@ public final class PlumBindManager {
                 }
                 if (PlumPackFeatures.freelookHoldMode) {
                     PlumPackFeatures.freelook = down;
+                    if (down != wasDown) PlumPackSounds.feature(down);
                     if (down && !wasDown) {
                         PlumPackFeatures.freelookYaw = client.player.getYaw();
                         PlumPackFeatures.freelookPitch = client.player.getPitch();
@@ -50,6 +51,7 @@ public final class PlumBindManager {
                 } else if (down && !wasDown) {
                     freelookToggleState = !freelookToggleState;
                     PlumPackFeatures.freelook = freelookToggleState;
+                    PlumPackSounds.feature(freelookToggleState);
                     if (freelookToggleState) {
                         PlumPackFeatures.freelookYaw = client.player.getYaw();
                         PlumPackFeatures.freelookPitch = client.player.getPitch();
@@ -59,6 +61,7 @@ public final class PlumBindManager {
             }
             if (down && !wasDown && client.currentScreen == null) {
                 toggle(entry.getKey());
+                PlumPackSounds.feature(isEnabled(entry.getKey()));
                 PlumPackConfig.save();
                 if (client.player != null) {
                     client.player.sendMessage(Text.literal("§dPlumPack §7» §f" + displayName(entry.getKey())

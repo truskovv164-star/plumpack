@@ -11,13 +11,24 @@ import java.util.Properties;
 
 /** Persists PlumPack module and visual settings between game launches. */
 public final class PlumPackConfig {
-    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("plumpack.properties");
+    private static final Path CONFIG_DIR = FabricLoader.getInstance().getGameDir().resolve("Plum Pack");
+    private static Path FILE = CONFIG_DIR.resolve("default.cfg");
+    private static final Path LEGACY_FILE = FabricLoader.getInstance().getConfigDir().resolve("plumpack.properties");
 
     private PlumPackConfig() {}
 
     public static void load() {
         Properties p = new Properties();
         PlumBindManager.clearBinds();
+        try {
+            Files.createDirectories(CONFIG_DIR);
+            if (!Files.exists(FILE) && Files.isRegularFile(LEGACY_FILE)) {
+                Files.copy(LEGACY_FILE, FILE);
+                PlumPackClient.LOGGER.info("Migrated legacy PlumPack settings to {}", FILE);
+            }
+        } catch (IOException e) {
+            PlumPackClient.LOGGER.warn("Could not prepare Plum Pack config folder", e);
+        }
         if (Files.isRegularFile(FILE)) {
             try (Reader reader = Files.newBufferedReader(FILE)) {
                 p.load(reader);
@@ -131,6 +142,73 @@ public final class PlumPackConfig {
         } catch (IOException e) {
             PlumPackClient.LOGGER.warn("Could not save PlumPack config", e);
         }
+    }
+
+    public static java.util.List<String> listConfigs() {
+        try {
+            Files.createDirectories(CONFIG_DIR);
+            try (var stream = Files.list(CONFIG_DIR)) {
+                return stream.filter(Files::isRegularFile)
+                        .map(path -> path.getFileName().toString())
+                        .filter(name -> name.toLowerCase(java.util.Locale.ROOT).endsWith(".cfg"))
+                        .sorted(String.CASE_INSENSITIVE_ORDER).toList();
+            }
+        } catch (IOException e) {
+            PlumPackClient.LOGGER.warn("Could not list PlumPack configs", e);
+            return java.util.List.of();
+        }
+    }
+
+    public static String activeConfigName() { return FILE.getFileName().toString(); }
+
+    public static boolean saveConfig(String name) {
+        Path target = resolveConfig(name);
+        if (target == null) return false;
+        FILE = target;
+        save();
+        return Files.isRegularFile(FILE);
+    }
+
+    public static boolean loadConfig(String name) {
+        Path target = resolveConfig(name);
+        if (target == null || !Files.isRegularFile(target)) return false;
+        FILE = target;
+        load();
+        return true;
+    }
+
+    public static boolean deleteConfig(String name) {
+        Path target = resolveConfig(name);
+        if (target == null || !Files.isRegularFile(target) || target.equals(FILE)) return false;
+        try { return Files.deleteIfExists(target); }
+        catch (IOException e) {
+            PlumPackClient.LOGGER.warn("Could not delete PlumPack config {}", target, e);
+            return false;
+        }
+    }
+
+    public static boolean renameConfig(String oldName, String newName) {
+        Path source = resolveConfig(oldName);
+        Path target = resolveConfig(newName);
+        if (source == null || target == null || !Files.isRegularFile(source) || Files.exists(target)) return false;
+        try {
+            Files.move(source, target);
+            if (FILE.equals(source)) FILE = target;
+            return true;
+        } catch (IOException e) {
+            PlumPackClient.LOGGER.warn("Could not rename PlumPack config", e);
+            return false;
+        }
+    }
+
+    private static Path resolveConfig(String name) {
+        if (name == null) return null;
+        String clean = name.trim();
+        if (clean.isEmpty() || clean.length() > 40 || clean.contains("/") || clean.contains("\\")
+                || clean.equals(".") || clean.equals("..")) return null;
+        if (!clean.toLowerCase(java.util.Locale.ROOT).endsWith(".cfg")) clean += ".cfg";
+        Path target = CONFIG_DIR.resolve(clean).normalize();
+        return target.getParent() != null && target.getParent().equals(CONFIG_DIR.normalize()) ? target : null;
     }
 
     private static float clampScale(float value) {

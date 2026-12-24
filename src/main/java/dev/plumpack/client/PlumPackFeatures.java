@@ -185,7 +185,7 @@ public final class PlumPackFeatures {
         if (client.player == null || client.world == null) return;
 
         if (client.player.isOnGround() && !wasOnGround && jumpCircles) {
-            lastJumpPosition = client.player.getPos();
+            lastJumpPosition = new Vec3d(client.player.getX(), client.player.getY(), client.player.getZ());
             jumpStartedAt = System.nanoTime();
         }
         wasOnGround = client.player.isOnGround();
@@ -197,7 +197,7 @@ public final class PlumPackFeatures {
                 double z = client.player.getZ() + (client.world.random.nextDouble() - 0.5) * 18.0;
                 client.world.addParticle(worldParticleStyle == 0 ? net.minecraft.particle.ParticleTypes.SNOWFLAKE
                                 : net.minecraft.particle.ParticleTypes.WAX_ON,
-                        x, y, z, 0.0, -0.025, 0.0);
+                        false, true, x, y, z, 0.0, -0.025, 0.0);
             }
         }
         if (particles && client.world.getTime() % 5 == 0) {
@@ -206,7 +206,7 @@ public final class PlumPackFeatures {
                 double y = client.player.getY() + client.world.random.nextDouble() * 3.0;
                 double z = client.player.getZ() + (client.world.random.nextDouble() - 0.5) * 5.0;
                 client.world.addParticle(net.minecraft.particle.ParticleTypes.SNOWFLAKE,
-                        x, y, z, 0.0, 0.012, 0.0);
+                        false, true, x, y, z, 0.0, 0.012, 0.0);
             }
         }
 
@@ -237,7 +237,7 @@ public final class PlumPackFeatures {
                         case 4 -> net.minecraft.particle.ParticleTypes.SNOWFLAKE;
                         default -> net.minecraft.particle.ParticleTypes.CRIT;
                     };
-                    client.world.addParticle(effect, entity.getX(), entity.getY() + entity.getHeight() * 0.55,
+                    client.world.addParticle(effect, false, true, entity.getX(), entity.getY() + entity.getHeight() * 0.55,
                                     entity.getZ(), vx, vy, vz);
                         }
                     }
@@ -306,7 +306,7 @@ public final class PlumPackFeatures {
                 if (progress < 0 || progress > 1) continue;
                 float radius = (float)(0.12 + progress * 0.85);
                 int alpha = (int)(230 * (1.0 - progress));
-                Vec3d pos = target.getPos().add(0, target.getHeight() * 0.55, 0);
+                Vec3d pos = new Vec3d(target.getX(), target.getY() + target.getHeight() * 0.55, target.getZ());
                 net.minecraft.world.debug.gizmo.GizmoDrawing.circle(pos, radius,
                         net.minecraft.client.render.DrawStyle.stroked((alpha << 24) | 0xB36BFF, 1.6F)).ignoreOcclusion();
             }

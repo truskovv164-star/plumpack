@@ -52,23 +52,23 @@ public abstract class TitleScreenMixin extends Screen {
         int maxY = this.height - (buttonHeight * 3 + 24);
         y = Math.min(y, Math.max(logoY + 92, maxY));
 
-        this.addDrawableChild(ButtonWidget.builder(Text.literal("Singleplayer"),
+        this.addDrawableChild(ButtonWidget.builder(Text.empty(),
                 button -> client.setScreen(new SelectWorldScreen((Screen) (Object) this)))
                 .dimensions(x, y, buttonWidth, buttonHeight).build());
 
-        this.addDrawableChild(ButtonWidget.builder(Text.literal("Multiplayer"),
+        this.addDrawableChild(ButtonWidget.builder(Text.empty(),
                 button -> client.setScreen(new MultiplayerScreen((Screen) (Object) this)))
                 .dimensions(x, y + 46, buttonWidth, buttonHeight).build());
 
-        this.addDrawableChild(ButtonWidget.builder(Text.literal("Settings"),
+        this.addDrawableChild(ButtonWidget.builder(Text.empty(),
                 button -> client.setScreen(new OptionsScreen((Screen) (Object) this, client.options)))
                 .dimensions(x, y + 92, buttonWidth, buttonHeight).build());
 
-        this.addDrawableChild(ButtonWidget.builder(Text.literal("Accounts"),
+        this.addDrawableChild(ButtonWidget.builder(Text.empty(),
                 button -> client.setScreen(new PlumAccountsScreen((Screen) (Object) this)))
                 .dimensions(18, 18, 124, 28).build());
 
-        this.addDrawableChild(ButtonWidget.builder(Text.literal("✈ Разработчик"),
+        this.addDrawableChild(ButtonWidget.builder(Text.empty(),
                 button -> Util.getOperatingSystem().open("https://t.me/plumstingray"))
                 .dimensions(this.width - 142, 18, 124, 28).build());
     }
@@ -102,11 +102,11 @@ public abstract class TitleScreenMixin extends Screen {
         int maxY = this.height - (buttonHeight * 3 + 24);
         y = Math.min(y, Math.max(logoY + 92, maxY));
         long tick = System.nanoTime();
-        plumpack$drawBlueButton(context, buttonX, y, buttonWidth, buttonHeight, "SINGLEPLAYER", mouseX, mouseY, tick);
-        plumpack$drawBlueButton(context, buttonX, y + 46, buttonWidth, buttonHeight, "MULTIPLAYER", mouseX, mouseY, tick + 420_000_000L);
-        plumpack$drawBlueButton(context, buttonX, y + 92, buttonWidth, buttonHeight, "SETTINGS", mouseX, mouseY, tick + 840_000_000L);
-        plumpack$drawBlueButton(context, 18, 18, 124, 28, "ACCOUNTS", mouseX, mouseY, tick + 250_000_000L);
-        plumpack$drawBlueButton(context, this.width - 142, 18, 124, 28, "✈ DEVELOPER", mouseX, mouseY, tick + 650_000_000L);
+        plumpack$drawBlueButton(context, buttonX, y, buttonWidth, buttonHeight, "ОДИНОЧНАЯ ИГРА", mouseX, mouseY, tick);
+        plumpack$drawBlueButton(context, buttonX, y + 46, buttonWidth, buttonHeight, "СЕТЕВАЯ ИГРА", mouseX, mouseY, tick + 420_000_000L);
+        plumpack$drawBlueButton(context, buttonX, y + 92, buttonWidth, buttonHeight, "НАСТРОЙКИ", mouseX, mouseY, tick + 840_000_000L);
+        plumpack$drawBlueButton(context, 18, 18, 124, 28, "АККАУНТЫ", mouseX, mouseY, tick + 250_000_000L);
+        plumpack$drawBlueButton(context, this.width - 142, 18, 124, 28, "✈ РАЗРАБОТЧИК", mouseX, mouseY, tick + 650_000_000L);
     }
 
     private void plumpack$drawBlueButton(DrawContext context, int x, int y, int w, int h,

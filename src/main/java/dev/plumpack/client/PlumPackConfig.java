@@ -42,6 +42,7 @@ public final class PlumPackConfig {
         }
 
         PlumPackFeatures.optimizer = Boolean.parseBoolean(p.getProperty("optimizer", "false"));
+        PlumPackFeatures.clientSounds = Boolean.parseBoolean(p.getProperty("clientSounds", "true"));
         PlumPackFeatures.fpsBoost = Boolean.parseBoolean(p.getProperty("fpsBoost", "false"));
         PlumPackFeatures.freelookHoldMode = Boolean.parseBoolean(p.getProperty("freelookHoldMode", "true"));
         PlumPackFeatures.autoSprint = Boolean.parseBoolean(p.getProperty("autoSprint", "false"));
@@ -119,6 +120,7 @@ public final class PlumPackConfig {
         Properties p = new Properties();
         PlumBindManager.writeBinds(p);
         p.setProperty("optimizer", Boolean.toString(PlumPackFeatures.optimizer));
+        p.setProperty("clientSounds", Boolean.toString(PlumPackFeatures.clientSounds));
         p.setProperty("fpsBoost", Boolean.toString(PlumPackFeatures.fpsBoost));
         p.setProperty("freelookHoldMode", Boolean.toString(PlumPackFeatures.freelookHoldMode));
         p.setProperty("autoSprint", Boolean.toString(PlumPackFeatures.autoSprint));

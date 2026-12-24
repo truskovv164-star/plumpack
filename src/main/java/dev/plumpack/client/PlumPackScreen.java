@@ -129,7 +129,7 @@ public final class PlumPackScreen extends Screen {
         case "Aspect Ratio"->PlumPackFeatures.aspectRatio=Math.min(1.87,PlumPackFeatures.aspectRatio+.05);
         case "Xray"->PlumPackFeatures.xrayDiamond=!PlumPackFeatures.xrayDiamond;
     }PlumPackConfig.save();notice="Настройка изменена";noticeAt=System.nanoTime();}
-    @Override public boolean charTyped(net.minecraft.client.input.CharacterEvent e){if(searchFocused){search+=e.codepointAsString();scroll=0;return true;}return super.charTyped(e);}
+    @Override public boolean charTyped(net.minecraft.client.input.CharInput e){if(searchFocused){search+=e.asString();scroll=0;return true;}return super.charTyped(e);}
     @Override public boolean keyPressed(KeyInput input){if(input.key()==256&&!closing){closing=true;closeAt=System.nanoTime();PlumPackSounds.menuClose();return true;}if(searchFocused&&input.key()==259&&!search.isEmpty()){search=search.substring(0,search.length()-1);return true;}if(input.key()==256&&searchFocused){searchFocused=false;return true;}return super.keyPressed(input);}
     @Override public boolean mouseScrolled(double x,double y,double horizontal,double vertical){scroll=Math.max(0,Math.min(520,scroll-(int)Math.signum(vertical)*48));return true;}
     @Override public void removed(){PlumPackConfig.save();}

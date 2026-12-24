@@ -10,17 +10,22 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Applies the selected aspect ratio to the world projection while leaving the
- * HUD and GUI at the native display resolution. The framebuffer still fills
- * the complete window, producing the classic stretched effect.
+ * Changes the actual perspective matrix used by the 3D world.
+ *
+ * Do not inject into GameRenderer#getProjectionMatrix(float): in 1.21.11
+ * Yarn this is the projection used for culling, not the main world projection.
+ * The world uses getBasicProjectionMatrix(float) to build its projection.
+ *
+ * The HUD has a separate orthographic projection and is therefore left alone.
  */
 @Mixin(GameRenderer.class)
 public abstract class GameRendererAspectRatioMixin {
-    @Inject(method = "getProjectionMatrix", at = @At("RETURN"), cancellable = true)
-    private void plumpack$applyStretchedAspect(float tickProgress,
+    @Inject(method = "getBasicProjectionMatrix(F)Lorg/joml/Matrix4f;",
+            at = @At("RETURN"), cancellable = true)
+    private void plumpack$applyStretchedAspect(float fovDegrees,
                                                 CallbackInfoReturnable<Matrix4f> cir) {
         MinecraftClient client = MinecraftClient.getInstance();
-        if (client == null || client.getWindow() == null) {
+        if (client == null || client.world == null || client.getWindow() == null) {
             return;
         }
 
@@ -31,13 +36,14 @@ public abstract class GameRendererAspectRatioMixin {
         }
 
         double targetAspect = PlumPackFeatures.aspectRatio;
-        if (!Double.isFinite(targetAspect) || targetAspect <= 0.0) {
+        if (!Double.isFinite(targetAspect) || targetAspect < 1.0 || targetAspect > 2.5) {
             return;
         }
 
         double displayAspect = (double) framebufferWidth / (double) framebufferHeight;
         float horizontalStretch = (float) (displayAspect / targetAspect);
-        if (Math.abs(horizontalStretch - 1.0F) < 0.0001F) {
+        if (!Float.isFinite(horizontalStretch) || horizontalStretch <= 0.0F
+                || Math.abs(horizontalStretch - 1.0F) < 0.0001F) {
             return;
         }
 

@@ -124,7 +124,7 @@ public final class PlumPackScreen extends Screen {
         if(hit(mx,my,x2,y+88,colW,40)&&b==0){PlumPackFeatures.hitboxes=!PlumPackFeatures.hitboxes;PlumPackConfig.save();return true;}
         if(hit(mx,my,x2,y+134,colW,40)&&b==0){PlumPackFeatures.fpsHud=!PlumPackFeatures.fpsHud;PlumPackConfig.save();return true;}
         if(hit(mx,my,x2,y+180,colW,40)&&b==0){PlumPackFeatures.coordinates=!PlumPackFeatures.coordinates;PlumPackConfig.save();return true;}
-        if(hit(mx,my,x2,y+247,colW,16)&&b==0){double p=Math.max(0,Math.min(1,(mx-(x2+12.0))/(colW-24.0));PlumPackFeatures.aspectRatio=Math.round((1.12+p*.75)*100.0)/100.0;PlumPackConfig.save();return true;}
+        if(hit(mx,my,x2,y+247,colW,16)&&b==0){double p=Math.max(0,Math.min(1,(mx-(x2+12.0))/(colW-24.0)));PlumPackFeatures.aspectRatio=Math.round((1.12+p*.75)*100.0)/100.0;PlumPackConfig.save();return true;}
         if(hit(mx,my,x3,y+42,colW,40)&&b==0){PlumPackFeatures.optimizer=!PlumPackFeatures.optimizer;PlumPackConfig.save();return true;}
         if(hit(mx,my,x3,y+88,colW,40)&&b==0){PlumPackFeatures.fpsBoost=!PlumPackFeatures.fpsBoost;PlumPackConfig.save();return true;}
         if(hit(mx,my,x3,y+134,colW,40)){if(b==0)PlumPackFeatures.xray=!PlumPackFeatures.xray;else PlumPackFeatures.xrayDiamond=!PlumPackFeatures.xrayDiamond;PlumPackConfig.save();return true;}

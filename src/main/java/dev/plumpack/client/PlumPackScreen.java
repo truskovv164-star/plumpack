@@ -79,7 +79,7 @@ public final class PlumPackScreen extends Screen {
             case 0 -> 260;
             case 1 -> 250;
             case 2 -> 150;
-            case 3 -> 612;
+            case 3 -> 548;
             case 4 -> 210;
             case 5 -> 270;
             default -> 280;
@@ -176,7 +176,7 @@ public final class PlumPackScreen extends Screen {
     @Override public boolean mouseClicked(Click click,boolean doubleClick){
         layout();double mx=click.x(),my=click.y();int b=click.button();if(b!=0&&b!=1)return super.mouseClicked(click,doubleClick);
         int navY=top+56,navX=left+20,navGap=6,navW=(pw-40-navGap*(TABS.length-1))/TABS.length;
-        for(int i=0;i<TABS.length;i++){int nx=navX+i*(navW+navGap);if(hit(mx,my,nx,navY,navW,30)&&b==0){tab=i;return true;}}
+        for(int i=0;i<TABS.length;i++){int nx=navX+i*(navW+navGap);if(hit(mx,my,nx,navY,navW,30)&&b==0){tab=i;PlumPackSounds.click();return true;}}
         int viewportTop=top+140,viewportBottom=top+ph-40;
         if(my<viewportTop||my>=viewportBottom)return super.mouseClicked(click,doubleClick);
         my+=scrollOffset;

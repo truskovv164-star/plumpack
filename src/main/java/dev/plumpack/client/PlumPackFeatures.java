@@ -67,6 +67,22 @@ public final class PlumPackFeatures {
     private static boolean wasOnGround;
     private static Vec3d lastJumpPosition = Vec3d.ZERO;
     private static long jumpStartedAt;
+    private static final java.util.List<WorldCubeParticle> WORLD_CUBES = new java.util.ArrayList<>();
+    private static long lastWorldCubeSpawnAt;
+    private static final class WorldCubeParticle {
+        Vec3d position;
+        final double velocityX, velocityY, velocityZ;
+        final long bornAt;
+        final float size;
+        WorldCubeParticle(Vec3d position, double velocityX, double velocityY, double velocityZ, long bornAt, float size) {
+            this.position = position;
+            this.velocityX = velocityX;
+            this.velocityY = velocityY;
+            this.velocityZ = velocityZ;
+            this.bornAt = bornAt;
+            this.size = size;
+        }
+    }
     private static final java.util.Map<java.util.UUID, Integer> lastHurtTimes = new java.util.HashMap<>();
     private static final java.util.Map<java.util.UUID, Long> hitEffectTimes = new java.util.HashMap<>();
     private static boolean arrayListDragging;
@@ -192,15 +208,24 @@ public final class PlumPackFeatures {
         }
         wasOnGround = client.player.isOnGround();
 
-        if (worldParticle && client.world.getTime() % 3 == 0) {
-            for (int i = 0; i < Math.max(1, Math.min(12, worldParticleAmount)); i++) {
-                double x = client.player.getX() + (client.world.random.nextDouble() - 0.5) * 18.0;
-                double y = client.player.getY() + 2.0 + client.world.random.nextDouble() * 10.0;
-                double z = client.player.getZ() + (client.world.random.nextDouble() - 0.5) * 18.0;
-                client.particleManager.addParticle(worldParticleStyle == 0 ? net.minecraft.particle.ParticleTypes.SNOWFLAKE
-                                : net.minecraft.particle.ParticleTypes.WAX_ON,
-                        x, y, z, 0.0, -0.025, 0.0);
+        if (worldParticle) {
+            long now = System.nanoTime();
+            if (now - lastWorldCubeSpawnAt >= 90_000_000L) {
+                lastWorldCubeSpawnAt = now;
+                int count = Math.max(1, Math.min(12, worldParticleAmount));
+                for (int i = 0; i < count; i++) {
+                    double x = client.player.getX() + (client.world.random.nextDouble() - 0.5) * 16.0;
+                    double y = client.player.getY() + 1.0 + client.world.random.nextDouble() * 8.0;
+                    double z = client.player.getZ() + (client.world.random.nextDouble() - 0.5) * 16.0;
+                    WORLD_CUBES.add(new WorldCubeParticle(new Vec3d(x, y, z),
+                            (client.world.random.nextDouble() - 0.5) * 0.012,
+                            -0.006 - client.world.random.nextDouble() * 0.008,
+                            (client.world.random.nextDouble() - 0.5) * 0.012,
+                            now, 0.10F + client.world.random.nextFloat() * 0.09F));
+                }
             }
+        } else {
+            WORLD_CUBES.clear();
         }
         if (particles && client.world.getTime() % 5 == 0) {
             for (int i = 0; i < 2; i++) {
@@ -252,6 +277,26 @@ public final class PlumPackFeatures {
     private static void renderRequestedWorldModules(net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.world == null || client.player == null) return;
+
+        if (worldParticle) {
+            long now = System.nanoTime();
+            WORLD_CUBES.removeIf(cube -> now - cube.bornAt > 4_500_000_000L);
+            for (WorldCubeParticle cube : WORLD_CUBES) {
+                double age = (now - cube.bornAt) / 1_000_000_000.0;
+                Vec3d p = cube.position.add(cube.velocityX * age * 60.0,
+                        cube.velocityY * age * 60.0, cube.velocityZ * age * 60.0);
+                double half = cube.size * 0.5;
+                float fade = (float)Math.max(0.0, Math.min(1.0, Math.min(age / 0.25, (4.5 - age) / 0.8)));
+                int fillAlpha = (int)(42 * fade);
+                int edgeAlpha = (int)(190 * fade);
+                int fill = (fillAlpha << 24) | 0x20FF55;
+                int edge = (edgeAlpha << 24) | 0x55FF75;
+                var cubeStyle = net.minecraft.client.render.DrawStyle.filledAndStroked(edge, 1.15F, fill);
+                net.minecraft.world.debug.gizmo.GizmoDrawing.box(new Box(
+                        p.x - half, p.y - half, p.z - half,
+                        p.x + half, p.y + half, p.z + half), cubeStyle).ignoreOcclusion();
+            }
+        }
 
         if (blockOverlay && client.crosshairTarget instanceof net.minecraft.util.hit.BlockHitResult blockHit
                 && client.crosshairTarget.getType() == HitResult.Type.BLOCK) {

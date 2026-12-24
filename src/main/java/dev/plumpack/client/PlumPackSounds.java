@@ -29,6 +29,6 @@ public final class PlumPackSounds {
     private static void play(SoundEvent sound, float pitch, float volume) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (!PlumPackFeatures.clientSounds || client == null || client.getSoundManager() == null) return;
-        client.getSoundManager().play(PositionedSoundInstance.ui(sound, pitch, volume));
+        client.getSoundManager().play(PositionedSoundInstance.master(sound, pitch, volume));
     }
 }

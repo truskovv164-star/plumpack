@@ -106,7 +106,7 @@ public final class PlumPackScreen extends Screen {
     }
     private void triggerSettings(DrawContext c){
         int y=top+80;
-        c.fill(cx+cw-190,y,cx+cw,y+165,0xFF211A2B);
+        c.fill(cx+cw-190,y,cx+cw,y+190,0xFF211A2B);
         c.drawText(textRenderer,"TRIGGERBOT SETTINGS",cx+cw-180,y+10,PURPLE,true);
         c.drawText(textRenderer,"Задержка: "+PlumPackFeatures.triggerBotDelayMs+" ms",cx+cw-180,y+34,WHITE,false);
         c.fill(cx+cw-180,y+55,cx+cw-12,y+60,0xFF51465C);
@@ -118,6 +118,8 @@ public final class PlumPackScreen extends Screen {
         c.fill(k-3,y+95,k+3,y+108,PURPLE);
         c.drawText(textRenderer,"Режим: "+(PlumPackFeatures.triggerBotCritOnly?"TICK CRIT":"COOLDOWN"),cx+cw-180,y+126,PURPLE,true);
         c.drawText(textRenderer,"Нажми, чтобы переключить режим",cx+cw-180,y+143,MUTED,false);
+        c.drawText(textRenderer,"Бить со спринтом",cx+cw-180,y+166,WHITE,false);
+        c.fill(cx+cw-24,y+163,cx+cw-12,y+175,PlumPackFeatures.triggerBotWhileSprinting?PURPLE:0xFF51465C);
     }
     private void xraySettings(DrawContext c){
         int y=top+80;
@@ -201,6 +203,7 @@ public final class PlumPackScreen extends Screen {
                 if(sy>=48&&sy<=68) PlumPackFeatures.triggerBotDelayMs=Math.max(0,Math.min(1000,(int)((mx-(cx+cw-180))/168.0*1000)));
                 if(sy>=92&&sy<=112) PlumPackFeatures.triggerBotRange=Math.max(1.0,Math.min(6.0,1.0+(mx-(cx+cw-180))/168.0*5.0));
                 if(sy>=120&&sy<=160) { PlumPackFeatures.triggerBotCritOnly=!PlumPackFeatures.triggerBotCritOnly; PlumPackConfig.save(); }
+                if(sy>=160&&sy<=184) { PlumPackFeatures.triggerBotWhileSprinting=!PlumPackFeatures.triggerBotWhileSprinting; PlumPackConfig.save(); }
                 return true;
             }
             if(mx>=cx&&mx<cx+cw&&my>=top+80&&my<top+166){

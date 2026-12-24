@@ -76,6 +76,7 @@ public final class PlumPackConfig {
                 ? (4.0 / 3.0)
                 : readDouble(p, "aspectRatio", 4.0 / 3.0);
         PlumPackFeatures.aspectRatio = Math.max(1.12, Math.min(1.87, savedAspectRatio));
+        PlumPackFeatures.aspectRatioEnabled = Boolean.parseBoolean(p.getProperty("aspectRatioEnabled", "false"));
         PlumPackFeatures.mainHandX = readFloat(p, "mainHandX", 0.0F);
         PlumPackFeatures.mainHandY = readFloat(p, "mainHandY", 0.0F);
         PlumPackFeatures.mainHandScale = clampScale(readFloat(p, "mainHandScale", 1.0F));
@@ -120,6 +121,7 @@ public final class PlumPackConfig {
         p.setProperty("hitboxOutlineWidth", Float.toString(PlumPackFeatures.hitboxOutlineWidth));
         p.setProperty("hitboxFillAlpha", Float.toString(PlumPackFeatures.hitboxFillAlpha));
         p.setProperty("aspectRatio", Double.toString(PlumPackFeatures.aspectRatio));
+        p.setProperty("aspectRatioEnabled", Boolean.toString(PlumPackFeatures.aspectRatioEnabled));
         p.setProperty("aspectRatioVersion", "1");
         p.setProperty("mainHandX", Float.toString(PlumPackFeatures.mainHandX));
         p.setProperty("mainHandY", Float.toString(PlumPackFeatures.mainHandY));

@@ -76,7 +76,7 @@ public final class PlumPackConfig {
         PlumPackFeatures.hitColor = Boolean.parseBoolean(p.getProperty("hitColor", "false"));
         PlumPackFeatures.hitColorRgb = readInt(p, "hitColorRgb", 0x55FF55);
         PlumPackFeatures.hitColorAlpha = Math.max(0.0F, Math.min(1.0F, readFloat(p, "hitColorAlpha", 0.65F)));
-        PlumPackFeatures.hitColorArmor = Boolean.parseBoolean(p.getProperty("hitColorArmor", "false"));
+        PlumPackFeatures.hitColorMode = Math.max(0, Math.min(1, readDecimalInt(p, "hitColorMode", Boolean.parseBoolean(p.getProperty("hitColorArmor", "false")) ? 1 : 0)));
         PlumPackFeatures.fullbright = Boolean.parseBoolean(p.getProperty("fullbright", "false"));
         PlumPackFeatures.worldParticle = Boolean.parseBoolean(p.getProperty("worldParticle", "false"));
         PlumPackFeatures.worldParticleStyle = Math.max(0, Math.min(1, readDecimalInt(p, "worldParticleStyle", 0)));
@@ -153,7 +153,7 @@ public final class PlumPackConfig {
         p.setProperty("hitColor", Boolean.toString(PlumPackFeatures.hitColor));
         p.setProperty("hitColorRgb", Integer.toHexString(PlumPackFeatures.hitColorRgb));
         p.setProperty("hitColorAlpha", Float.toString(PlumPackFeatures.hitColorAlpha));
-        p.setProperty("hitColorArmor", Boolean.toString(PlumPackFeatures.hitColorArmor));
+        p.setProperty("hitColorMode", Integer.toString(PlumPackFeatures.hitColorMode));
         p.setProperty("fullbright", Boolean.toString(PlumPackFeatures.fullbright));
         p.setProperty("worldParticle", Boolean.toString(PlumPackFeatures.worldParticle));
         p.setProperty("worldParticleStyle", Integer.toString(PlumPackFeatures.worldParticleStyle));

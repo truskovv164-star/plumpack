@@ -195,9 +195,9 @@ public final class PlumPackFeatures {
                 double x = client.player.getX() + (client.world.random.nextDouble() - 0.5) * 18.0;
                 double y = client.player.getY() + 2.0 + client.world.random.nextDouble() * 10.0;
                 double z = client.player.getZ() + (client.world.random.nextDouble() - 0.5) * 18.0;
-                client.world.addParticle(worldParticleStyle == 0 ? net.minecraft.particle.ParticleTypes.SNOWFLAKE
+                client.particleManager.addParticle(worldParticleStyle == 0 ? net.minecraft.particle.ParticleTypes.SNOWFLAKE
                                 : net.minecraft.particle.ParticleTypes.WAX_ON,
-                        false, true, x, y, z, 0.0, -0.025, 0.0);
+                        x, y, z, 0.0, -0.025, 0.0);
             }
         }
         if (particles && client.world.getTime() % 5 == 0) {
@@ -205,8 +205,8 @@ public final class PlumPackFeatures {
                 double x = client.player.getX() + (client.world.random.nextDouble() - 0.5) * 5.0;
                 double y = client.player.getY() + client.world.random.nextDouble() * 3.0;
                 double z = client.player.getZ() + (client.world.random.nextDouble() - 0.5) * 5.0;
-                client.world.addParticle(net.minecraft.particle.ParticleTypes.SNOWFLAKE,
-                        false, true, x, y, z, 0.0, 0.012, 0.0);
+                client.particleManager.addParticle(net.minecraft.particle.ParticleTypes.SNOWFLAKE,
+                        x, y, z, 0.0, 0.012, 0.0);
             }
         }
 
@@ -237,7 +237,7 @@ public final class PlumPackFeatures {
                         case 4 -> net.minecraft.particle.ParticleTypes.SNOWFLAKE;
                         default -> net.minecraft.particle.ParticleTypes.CRIT;
                     };
-                    client.world.addParticle(effect, false, true, entity.getX(), entity.getY() + entity.getHeight() * 0.55,
+                    client.particleManager.addParticle(effect, entity.getX(), entity.getY() + entity.getHeight() * 0.55,
                                     entity.getZ(), vx, vy, vz);
                         }
                     }

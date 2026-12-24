@@ -81,13 +81,13 @@ public abstract class TitleScreenMixin extends Screen {
         int logoWidth = Math.min(390, this.width - 30);
         int left = (this.width - logoWidth) / 2;
         context.fill(left - 8, logoY - 12, left + logoWidth + 8, logoY + 45, 0xA0000000);
-        context.fill(this.width / 2 - 26, logoY - 18, this.width / 2 + 26, logoY + 34, 0xFF1A1025);
+        context.fill(this.width / 2 - 26, logoY - 18, this.width / 2 + 26, logoY + 34, 0xFF170D27);
         context.fill(this.width / 2 - 26, logoY - 18, this.width / 2 - 23, logoY + 34, 0xFFB36BFF);
         context.drawCenteredTextWithShadow(this.textRenderer, Text.literal("P"),
                 this.width / 2, logoY - 5, 0xFFB36BFF);
-        context.drawCenteredTextWithShadow(this.textRenderer, Text.literal("PLUM CLIENT"),
+        context.drawCenteredTextWithShadow(this.textRenderer, Text.literal("PLUM PACK"),
                 this.width / 2, logoY + 42, 0xFFF4F0FA);
-        context.drawTextWithShadow(this.textRenderer, "Plum Client  •  Minecraft 1.21.11",
+        context.drawTextWithShadow(this.textRenderer, "PlumPack  •  Minecraft 1.21.11",
                 12, this.height - 18, 0xFFB7D9FF);
         context.drawTextWithShadow(this.textRenderer, "PLUMPACK",
                 this.width - this.textRenderer.getWidth("PLUMPACK") - 12,
@@ -112,21 +112,21 @@ public abstract class TitleScreenMixin extends Screen {
     private void plumpack$drawBlueButton(DrawContext context, int x, int y, int w, int h,
                                           String label, int mouseX, int mouseY, long tick) {
         boolean hovered = mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h;
-        int border = hovered ? 0xFF48B8FF : 0xFF1768B5;
-        int base = hovered ? 0xF00B1B2C : 0xF0060B13;
+        int border = hovered ? 0xFFD49AFF : 0xFF1768B5;
+        int base = hovered ? 0xF0180D29 : 0xF00B0715;
         context.fill(x, y, x + w, y + h, border);
         context.fill(x + 1, y + 1, x + w - 1, y + h - 1, base);
-        context.fill(x + 2, y + 2, x + w - 2, y + 3, hovered ? 0xFF7BD5FF : 0xFF258BE8);
-        context.fill(x + 2, y + h - 3, x + w - 2, y + h - 2, 0xFF102C49);
+        context.fill(x + 2, y + 2, x + w - 2, y + 3, hovered ? 0xFFE0B6FF : 0xFF9A4DE8);
+        context.fill(x + 2, y + h - 3, x + w - 2, y + h - 2, 0xFF32164A);
 
         int sweep = Math.floorMod((int)(tick / 7_000_000L), w + 54) - 27;
         int glowLeft = Math.max(x + 2, Math.min(x + w - 5, x + sweep));
         int glowRight = Math.min(x + w - 2, glowLeft + (hovered ? 34 : 22));
         if (glowRight > glowLeft) {
             context.fill(glowLeft, y + 4, glowRight, y + h - 4,
-                    hovered ? 0x383FAEFF : 0x202B82D8);
+                    hovered ? 0x387F3CFF : 0x204F22A8);
         }
         context.drawCenteredTextWithShadow(this.textRenderer, Text.literal(label),
-                x + w / 2, y + (h - 8) / 2, hovered ? 0xFFFFFFFF : 0xFFD8EFFF);
+                x + w / 2, y + (h - 8) / 2, hovered ? 0xFFFFFFFF : 0xFFF0DFFF);
     }
 }

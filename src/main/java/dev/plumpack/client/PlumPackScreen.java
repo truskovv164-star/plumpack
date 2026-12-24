@@ -73,10 +73,11 @@ public final class PlumPackScreen extends Screen {
         module(c,x2,y+88,colW,"Hitboxes","Контуры сущностей",PlumPackFeatures.hitboxes);
         module(c,x2,y+134,colW,"FPS HUD","Счётчик FPS",PlumPackFeatures.fpsHud);
         module(c,x2,y+180,colW,"Coordinates","Координаты",PlumPackFeatures.coordinates);
-        small(c,x2,y+229,colW,"Aspect Ratio: "+String.format(java.util.Locale.ROOT,"%.2f",PlumPackFeatures.aspectRatio));
-        int sliderY=y+251;c.fill(x2+12,sliderY,x2+colW-12,sliderY+4,0xFF443650);
+        module(c,x2,y+220,colW,"Aspect Ratio","Включить растянутое разрешение",PlumPackFeatures.aspectRatioEnabled);
+        small(c,x2,y+266,colW,"Соотношение: "+String.format(java.util.Locale.ROOT,"%.2f:1",PlumPackFeatures.aspectRatio));
+        int sliderY=y+287;c.fill(x2+12,sliderY,x2+colW-12,sliderY+4,0xFF443650);
         int knob=x2+12+(int)((PlumPackFeatures.aspectRatio-1.12)/.75*(colW-24));c.fill(x2+12,sliderY,knob,sliderY+4,PURPLE);c.fill(knob-4,sliderY-4,knob+4,sliderY+8,WHITE);
-        small(c,x2,y+270,colW,"Потяни ползунок для изменения");
+        small(c,x2,y+303,colW,PlumPackFeatures.aspectRatioEnabled?"Ползунок меняет пропорции мира":"Включи функцию, чтобы применить");
 
         section(c,x3,y,colW,"PLAYER  /  MISC","Дополнительно");
         module(c,x3,y+42,colW,"Optimizer","Оптимизация графики",PlumPackFeatures.optimizer);
@@ -124,7 +125,8 @@ public final class PlumPackScreen extends Screen {
         if(hit(mx,my,x2,y+88,colW,40)&&b==0){PlumPackFeatures.hitboxes=!PlumPackFeatures.hitboxes;PlumPackConfig.save();return true;}
         if(hit(mx,my,x2,y+134,colW,40)&&b==0){PlumPackFeatures.fpsHud=!PlumPackFeatures.fpsHud;PlumPackConfig.save();return true;}
         if(hit(mx,my,x2,y+180,colW,40)&&b==0){PlumPackFeatures.coordinates=!PlumPackFeatures.coordinates;PlumPackConfig.save();return true;}
-        if(hit(mx,my,x2,y+247,colW,16)&&b==0){double p=Math.max(0,Math.min(1,(mx-(x2+12.0))/(colW-24.0)));PlumPackFeatures.aspectRatio=Math.round((1.12+p*.75)*100.0)/100.0;PlumPackConfig.save();return true;}
+        if(hit(mx,my,x2,y+220,colW,40)&&b==0){PlumPackFeatures.aspectRatioEnabled=!PlumPackFeatures.aspectRatioEnabled;PlumPackConfig.save();return true;}
+        if(hit(mx,my,x2,y+283,colW,16)&&b==0){double p=Math.max(0,Math.min(1,(mx-(x2+12.0))/(colW-24.0)));PlumPackFeatures.aspectRatio=Math.round((1.12+p*.75)*100.0)/100.0;PlumPackConfig.save();return true;}
         if(hit(mx,my,x3,y+42,colW,40)&&b==0){PlumPackFeatures.optimizer=!PlumPackFeatures.optimizer;PlumPackConfig.save();return true;}
         if(hit(mx,my,x3,y+88,colW,40)&&b==0){PlumPackFeatures.fpsBoost=!PlumPackFeatures.fpsBoost;PlumPackConfig.save();return true;}
         if(hit(mx,my,x3,y+134,colW,40)){if(b==0)PlumPackFeatures.xray=!PlumPackFeatures.xray;else PlumPackFeatures.xrayDiamond=!PlumPackFeatures.xrayDiamond;PlumPackConfig.save();return true;}
